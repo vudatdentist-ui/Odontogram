@@ -1,0 +1,68 @@
+{
+  "version": 5,
+  "repository": "vudatdentist-ui/Odontogram",
+  "default_branch": "main",
+  "goal": "Reusable clinically coherent FDI odontogram with stable data and host integration.",
+  "sources": [
+    "AGENTS.md",
+    "docs/harness/PROJECT.md",
+    "README.md",
+    "CONTRIBUTING.md",
+    "src/data-model.ts"
+  ],
+  "protected_paths": [
+    "src/data-model.ts",
+    "src/index.ts",
+    "package.json",
+    "package-lock.json",
+    "scripts/",
+    "bin/"
+  ],
+  "checks": {
+    "typecheck": {
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": ".",
+      "mode": "local",
+      "timeout": 300
+    },
+    "build": {
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": ".",
+      "mode": "local",
+      "timeout": 300
+    },
+    "demo": {
+      "argv": [
+        "npm",
+        "run",
+        "build:demo"
+      ],
+      "cwd": ".",
+      "mode": "local",
+      "timeout": 300
+    },
+    "browser": {
+      "argv": [
+        "manual",
+        "desktop/mobile clinical regression"
+      ],
+      "cwd": ".",
+      "mode": "manual",
+      "timeout": 300
+    }
+  },
+  "review_interval_days": 30,
+  "health_probes": [],
+  "recovery_runbooks": [
+    "CONTRIBUTING.md",
+    "README.md"
+  ]
+}

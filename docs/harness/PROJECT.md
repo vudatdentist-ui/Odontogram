@@ -29,3 +29,7 @@ No product roadmap or next task was approved by this harness update. The propose
 
 ## Maintain this handoff
 For selected tasks record ID/goal, status, acceptance, scope, evidence (command/result/SHA/artifact), blockers, and one next action here or in a linked story. Update CHANGELOG only for actual release changes. Never mark an unrun test or unpublished release complete.
+
+## Executable harness v2–v5
+
+Read [OPERATING.md](OPERATING.md), [project configuration](../../.harness/project.json) and [current machine-readable state](../../.harness/state.json). Run `python .harness/harness.py plan` and `validate` at the start of work. Keep state and canonical evidence current. Passing harness CI is not production authorization.
