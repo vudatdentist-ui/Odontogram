@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0
+
+- Support mixed dentition, English labels and FDI, Universal and Palmer display with stable FDI identifiers.
+- Add distinct surface and anatomical marks, tooth detail, manual caries scores, seven material choices and surface monitoring.
+- Add redo, keyboard support and per-finding removal. Preserve full v2 entries alongside legacy JSON views.
+- Isolate iframe storage from the standalone demo and let hosts disable JSON actions with `allowExport={false}`.
+- Cover the demo with Chromium tests on desktop and mobile.
+
 ## 0.8.3
 
 - Clear a tooth surface when its active condition is applied a second time,

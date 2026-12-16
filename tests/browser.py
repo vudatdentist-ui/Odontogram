@@ -1,0 +1,133 @@
+"""Run with Python Playwright and Chromium after npm run build:demo."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+import re
+from pathlib import Path
+import tempfile
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+root = Path(__file__).resolve().parents[1]
+assert (root / "demo-dist/index.html").exists()
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=root / "demo-dist"))
+Thread(target=server.serve_forever, daemon=True).start()
+out = Path(os.environ.get("TEST_ARTIFACTS", tempfile.gettempdir()))
+origin = f"http://127.0.0.1:{server.server_port}"
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={"width":1280,"height":950})
+    page.set_default_timeout(5000)
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(origin)
+    def click(name):
+        page.get_by_role("button",name=name,exact=True).click()
+    def tooth(n):
+        return page.locator(f'[data-fdi="{n}"]')
+    def surface(n,s):
+        return page.locator(f'[data-surface="{n}-{s}"]').first
+    def mark(name):
+        page.locator(f'[data-marker="{name}"]').click()
+    def capture(name):
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),name
+        assert page.locator("[data-fdi]").evaluate_all("""buttons=>buttons.every(b=>{
+          const r=document.createRange(); r.selectNodeContents(b.firstChild);
+          return r.getClientRects().length===1 && r.getBoundingClientRect().width<=b.clientWidth+1
+        })"""),name
+        page.screenshot(path=out/("odonto-"+name+".png"),full_page=True)
+    expect(page.locator("[data-fdi]")).to_have_count(52)
+    click("Răng vĩnh viễn")
+    expect(page.locator("[data-fdi]")).to_have_count(32)
+    click("Răng sữa")
+    expect(page.locator("[data-fdi]")).to_have_count(20)
+    page.get_by_label("Hệ đánh số").select_option("Universal")
+    expect(tooth(55)).to_have_text("A")
+    page.get_by_label("Hệ đánh số").select_option("Palmer")
+    expect(tooth(85)).to_have_text("E┐")
+    page.get_by_label("Hệ đánh số").select_option("FDI")
+    page.get_by_label("ICDAS").select_option("3")
+    page.locator("[name=monitorSurface]").check()
+    surface(55,"O").press("Enter")
+    expect(surface(55,"O")).to_have_attribute("fill","#d64045")
+    surface(55,"O").press("Space")
+    expect(surface(55,"O")).to_have_attribute("fill","#ffffff")
+    click("Hoàn tác")
+    click("Làm lại")
+    click("Hoàn tác")
+    expect(surface(55,"O")).to_have_attribute("fill","#d64045")
+    click("Hỗn hợp")
+    tooth(11).click()
+    tooth(21).click()
+    click("Cầu răng")
+    click("Bỏ chọn tất cả")
+    page.locator('[data-region="12-root"]').press("Enter")
+    mark("fracture")
+    tooth(12).click()
+    page.locator('[data-region="13-crown"]').press("Enter")
+    mark("caries")
+    tooth(13).click()
+    tooth(36).click()
+    mark("missing")
+    mark("boneLoss")
+    expect(surface(36,"O")).to_have_attribute("aria-disabled","true")
+    tooth(36).click()
+    tooth(47).click()
+    mark("implant")
+    mark("crown")
+    tooth(47).click()
+    for n,code in [(14,"sound"),(15,"sealant"),(16,"wear"),(17,"inlayOnlay"),(23,"veneer"),(24,"existing")]:
+        page.locator(f'[data-condition="{code}"]').click()
+        if code=="existing":
+            page.locator("[name=restorativeMaterial]").select_option("composite")
+        surface(n,"B").press("Enter")
+        tooth(n).click()
+    click("Đánh giá tổng quát")
+    dialog=page.get_by_role("dialog")
+    dialog.locator("textarea").fill("Synthetic assessment")
+    dialog.get_by_role("button",name="Đóng",exact=True).click()
+    page.reload()
+    expect(surface(55,"O")).to_have_attribute("aria-label", re.compile("ICDAS 3"))
+    tooth(55).click()
+    page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
+    capture("desktop")
+    for width in (390,320):
+        page.set_viewport_size({"width":width,"height":844})
+        capture(str(width))
+    with page.expect_download() as event:
+        click("Tải JSON")
+    data=json.loads(Path(event.value.path()).read_text(encoding="utf-8"))
+    rows={row["id"]:row for row in data["entries"]}
+    assert data["version"]==2 and data["generalAssessment"]["notes"]["both"]=="Synthetic assessment"
+    assert rows["surface:55:O"]["attributes"]=={"conditionId":"caries","icdas":"3","followUp":"monitor"}
+    assert rows["surface:24:B"]["attributes"]["material"]=="composite"
+    assert rows["marker:12:fracture"]["target"]["region"]=="root"
+    assert rows["marker:13:caries"]["target"]["region"]=="crown"
+    assert {"marker:36:missing","marker:36:boneLoss","marker:47:implant","marker:47:crown","bridge:adult:11-21"}<=rows.keys()
+    # Same-origin iframe must not inherit or overwrite the standalone chart.
+    page.evaluate("""() => {
+        const frame = document.createElement('iframe');
+        frame.src = '/?parentOrigin='+encodeURIComponent(location.origin);
+        document.body.appendChild(frame);
+    }""")
+    frame = page.frame_locator("iframe")
+    expect(frame.locator('[data-surface="55-O"]').first).to_have_attribute("fill","#ffffff")
+    expect(frame.get_by_role("button",name="Tải JSON")).to_have_count(0)
+    frame.locator('[data-surface="11-I"]').first.press("Enter")
+    expect(frame.locator('[data-surface="11-I"]').first).to_have_attribute("fill","#d64045")
+    page.reload()
+    expect(surface(55,"O")).to_have_attribute("aria-label", re.compile("ICDAS 3"))
+    expect(surface(11,"I")).to_have_attribute("fill","#ffffff")
+    assert not errors, errors
+    browser.close()
+server.shutdown()
+print("PASS: numbers, surface marks, monitoring, materials, regions, bridges, assessment, undo/redo, persistence, export, mobile")

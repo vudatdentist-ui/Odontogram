@@ -5,17 +5,20 @@ Odontogram FDI 5 mặt mã nguồn mở, dùng được như một React compone
 
 ## Tính năng
 
-- 32 răng vĩnh viễn và 20 răng sữa theo ký hiệu FDI.
-- Đánh dấu độc lập các mặt M, D, B, L và O/I.
-- Đánh dấu thân/chân trực tiếp trên chính ảnh giải phẫu hiện tại; vùng tô và
-  hit target dùng đúng contour/viewBox của từng mẫu răng, không render thêm một
-  hình răng thứ hai.
-- Mã màu trên sơ đồ 5 mặt chỉ dùng cho sâu răng, mối hàn và inlay/onlay.
-- Sơ đồ 5 mặt ở bảng chi tiết hiển thị mã M/D/B/L/O-I ngay trong từng vùng,
-  không lặp lại danh sách mặt răng ở bên dưới.
-- Thân/chân răng là phạm vi lâm sàng thực sự: ký hiệu phù hợp, gồm sâu răng,
-  được áp dụng và hiển thị trên vùng đang chọn; thao tác chọn vùng không tự tô
-  màu hình răng.
+- Hiển thị 32 răng vĩnh viễn, 20 răng sữa hoặc cả hai trên cùng sơ đồ.
+  Chuyển giữa FDI, [Universal](https://www.ada.org/publications/cdt/glossary-of-dental-terms) và
+  [Palmer](https://www.imi.org.uk/wp-content/uploads/2022/03/NG_Dental_Photo_2_0_S.pdf#page=10).
+  Mã lưu trữ, lựa chọn và sự kiện luôn dùng FDI.
+- Chọn công cụ rồi bấm mặt M, D, B, L hoặc O/I, hoặc dùng Enter và Space.
+  Lặp lại với cùng chi tiết để xóa. Chọn một răng để xem ảnh phóng to,
+  thao tác trên thân và chân răng hoặc xóa từng ghi nhận.
+- Mỗi công cụ có hình riêng. Dấu kiểm là lành mạnh, chấm tròn là sâu răng,
+  hình vuông là mối hàn, hình thoi là inlay/onlay. Mòn răng, trám bít hố
+  rãnh và mặt dán có ký hiệu riêng. Mặt trống là chưa ghi nhận.
+- Người khám có thể nhập [ICDAS](https://www.iccms-web.com/content/icdas) 1–6
+  cho mặt sâu hoặc để trống. Sơ đồ không tự chấm điểm hay chẩn đoán.
+  Có thể chọn một trong bảy vật liệu cho mối hàn, inlay/onlay và mặt dán.
+  Vòng nét đứt đánh dấu mặt cần theo dõi.
 - Ký hiệu sâu răng lâm sàng dùng tổn thương màu đen bám sát đường viền giải
   phẫu, tách biệt với mã màu dùng để đánh dấu mặt răng.
 - Ký hiệu lâm sàng: viêm tủy, viêm quanh răng, tiêu xương, tổn thương quanh
@@ -29,15 +32,15 @@ Odontogram FDI 5 mặt mã nguồn mở, dùng được như một React compone
 - Ba mốc điều trị độc lập theo luồng: hiện trạng ban đầu, tình trạng hiện tại
   và kết quả kỳ vọng; có thể reset riêng một mốc hoặc cả ba mốc sau khi xác
   nhận.
-- Hoàn tác, xuất JSON và giao diện responsive.
+- Hoàn tác, làm lại, xuất JSON và giao diện responsive.
 
 ## Chạy thử
 
 Yêu cầu: Node.js 20 trở lên và npm 10 trở lên.
 
 ```bash
-git clone https://github.com/vudatdentist-ui/codexdentist-odontogram.git
-cd codexdentist-odontogram
+git clone https://github.com/vudatdentist-ui/Odontogram.git
+cd Odontogram
 npm install
 npm run dev
 ```
@@ -49,7 +52,7 @@ Mở `http://localhost:5173`.
 ### 1. Cài package từ GitHub
 
 ```bash
-npm install github:vudatdentist-ui/codexdentist-odontogram
+npm install github:vudatdentist-ui/Odontogram
 ```
 
 ### 2. Chép bộ ảnh răng vào thư mục public
@@ -89,7 +92,8 @@ export function PatientOdontogram({
     <Odontogram
       defaultValue={initialData}
       onChange={save}
-      onSelectionChange={(teeth) => console.log("Selected teeth", teeth)}
+      embedded
+      allowExport={false}
       assetBaseUrl="/odontogram-assets"
     />
   );
@@ -119,6 +123,8 @@ Không gọi API trực tiếp ở mỗi lần click trong production. Nên debo
 | `defaultSelectedTeeth` | Danh sách răng được chọn ban đầu |
 | `onSelectionChange` | Trả về danh sách răng FDI đang chọn |
 | `readOnly` | Cho xem và chọn răng nhưng khóa thay đổi lâm sàng |
+| `english` | Hiển thị tiếng Anh, mặc định tiếng Việt |
+| `allowExport` | Cho phép sao chép và tải JSON, mặc định bật. Tắt riêng khi cần kể cả ở chế độ chỉ đọc |
 | `embedded` | Ẩn header/footer thương hiệu khi nhúng vào ứng dụng khác |
 | `assetBaseUrl` | URL chứa bộ SVG đã sinh |
 | `brandHref`, `logoUrl` | Tùy chỉnh liên kết và logo |
@@ -154,6 +160,7 @@ chứa iframe phải truyền origin của chính nó:
 
   window.addEventListener("message", (event) => {
     if (
+      event.source !== frame.contentWindow ||
       event.origin !== ODONTOGRAM_ORIGIN ||
       event.data?.type !== "codexdentist:odontogram-change"
     ) {
@@ -183,6 +190,14 @@ Server của iframe phải cho phép domain cha trong CSP `frame-ancestors`. Kh�
 dùng `X-Frame-Options: DENY`.
 
 ## Cấu trúc dữ liệu
+
+JSON tải về chứa `entries` và `generalAssessment` của mốc đang mở, bao gồm
+cả hai bộ răng. Các mảng phẳng cũ chỉ phản ánh bộ răng đang xem. Dùng
+`onStagesChange` để lưu đủ ba mốc. Mỗi mặt có một ghi nhận chính,
+`attributes.conditionId` xác định công cụ. Các trường tùy chọn gồm
+`icdas` (chuỗi từ "1" đến "6"), `followUp` ("monitor") và `material`
+("composite", "gic", "amalgam", "ceramic", "gold", "metal", "temporary").
+
 
 ```ts
 type OdontogramData = {
@@ -235,7 +250,8 @@ tích hợp cũ tiếp tục hoạt động.
 
 ## Quy tắc lưu dữ liệu y tế
 
-- Demo chỉ lưu vào `localStorage`; thư viện không tự chọn database.
+- Chỉ dùng dữ liệu giả khi chạy demo. Demo độc lập dùng `localStorage`.
+  Demo trong iframe tắt xuất JSON và không đọc hoặc ghi `localStorage`.
 - Ứng dụng tích hợp phải xác thực người dùng và kiểm tra quyền ở API.
 - Gắn odontogram với `patientId`, `organizationId` và cơ sở/phòng khám phù hợp.
 - Lưu lịch sử chỉnh sửa nếu dữ liệu được dùng như hồ sơ lâm sàng.
@@ -249,6 +265,7 @@ npm run dev         # chạy demo
 npm run typecheck   # kiểm tra TypeScript
 npm run build       # build package trong dist/
 npm run build:demo  # build ứng dụng iframe trong demo-dist/
+python tests/browser.py  # cần Playwright Python và Chromium
 ```
 
 ## Giấy phép

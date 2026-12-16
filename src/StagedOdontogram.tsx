@@ -34,17 +34,12 @@ export type StagedOdontogramProps = Omit<
   onStagesChange?: (change: StagedOdontogramChange) => void;
 };
 
-const stageLabels: Record<OdontogramStage, string> = {
+const vietnameseLabels: Record<OdontogramStage, string> = {
   INITIAL: "Hiện trạng ban đầu",
   EXPECTED: "Kết quả kỳ vọng",
   CURRENT: "Tình trạng hiện tại",
 };
 
-const stageDescriptions: Record<OdontogramStage, string> = {
-  INITIAL: "Tình trạng trước khi bắt đầu kế hoạch điều trị.",
-  EXPECTED: "Tình trạng mong muốn sau khi hoàn thành điều trị.",
-  CURRENT: "Tình trạng thực tế tại thời điểm hiện tại.",
-};
 
 export function StagedOdontogram({
   defaultStages,
@@ -53,6 +48,8 @@ export function StagedOdontogram({
   onStagesChange,
   ...odontogramProps
 }: StagedOdontogramProps) {
+  const en=odontogramProps.english;
+  const stageLabels=en?{INITIAL:"Initial",CURRENT:"Current",EXPECTED:"Expected"}:vietnameseLabels;
   const initialStages = useRef(
     createInitialStages(defaultStages, defaultValue),
   );
@@ -134,10 +131,11 @@ export function StagedOdontogram({
   };
 
   const copyPreviousStage = () => {
-    if (activeStage === "INITIAL" || !previousSnapshot) {
+    if (readOnly || activeStage === "INITIAL" || !previousSnapshot) {
       return;
     }
 
+    if (stages[activeStage] && !window.confirm(odontogramProps.english?"Replace this stage?":"Thay nội dung mốc này bằng mốc trước?")) return;
     const next = {
       ...stagesRef.current,
       [activeStage]: previousSnapshot,
@@ -157,7 +155,7 @@ export function StagedOdontogram({
     }
     if (
       !window.confirm(
-        `Xóa toàn bộ trạng thái trong “${stageLabels[activeStage]}”?`,
+        en?"Reset this stage?":`Xóa toàn bộ trạng thái trong “${stageLabels[activeStage]}”?`,
       )
     ) {
       return;
@@ -181,7 +179,7 @@ export function StagedOdontogram({
     if (readOnly || !hasInitialStage) {
       return;
     }
-    if (!window.confirm("Xóa toàn bộ trạng thái của cả 3 mốc điều trị?")) {
+    if (!window.confirm(en?"Reset all stages?":"Xóa toàn bộ trạng thái của cả 3 mốc điều trị?")) {
       return;
     }
 
@@ -201,7 +199,7 @@ export function StagedOdontogram({
   };
 
   const stageNavigation = (
-    <section className={styles.stagePanel} aria-label="Các mốc điều trị">
+    <section className={styles.stagePanel} aria-label={en?"Stages":"Các mốc điều trị"}>
       <div className={styles.stageSwitcher} role="tablist">
         {odontogramStageIds.map((stage, index) => (
           <button
@@ -220,27 +218,22 @@ export function StagedOdontogram({
         ))}
       </div>
       <div className={styles.stageContext} data-stage={activeStage.toLowerCase()}>
-        <div>
-          <strong>{stageLabels[activeStage]}</strong>
-          <span>{stageDescriptions[activeStage]}</span>
-        </div>
+
         <div className={styles.stageContextActions}>
-          <span>
-            {stages[activeStage] ? "Đã lưu trên trình duyệt" : "Chưa tạo mốc này"}
-          </span>
-          {activeStage !== "INITIAL" && previousSnapshot ? (
+
+          {!readOnly && activeStage !== "INITIAL" && previousSnapshot ? (
             <button onClick={copyPreviousStage} type="button">
-              Sao chép mốc trước
+              {en?"Copy previous":"Sao chép mốc trước"}
             </button>
           ) : null}
           {!readOnly ? (
             <div className={styles.stageResetMenu}>
               <button
                 aria-expanded={resetMenuOpen}
-                aria-label="Mở thao tác xóa"
+                aria-label={en?"Reset options":"Mở thao tác xóa"}
                 className={styles.stageMenuTrigger}
                 onClick={() => setResetMenuOpen((current) => !current)}
-                title="Thao tác xóa"
+                title={en?"Reset options":"Thao tác xóa"}
                 type="button"
               >
                 <Ellipsis size={17} />
@@ -253,7 +246,7 @@ export function StagedOdontogram({
                     type="button"
                   >
                     <Trash2 size={14} />
-                    Xóa mốc đang mở
+                    {en?"Reset this stage":"Xóa mốc đang mở"}
                   </button>
                   <button
                     disabled={!hasInitialStage}
@@ -261,7 +254,7 @@ export function StagedOdontogram({
                     type="button"
                   >
                     <Trash2 size={14} />
-                    Xóa cả 3 mốc
+                    {en?"Reset all stages":"Xóa cả 3 mốc"}
                   </button>
                 </div>
               ) : null}

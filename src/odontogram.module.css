@@ -1957,3 +1957,179 @@
     transition: none;
   }
 }
+
+/* PDentist embeds the chart in the patient record. */
+.shell button { cursor:pointer; }
+.shell button:disabled { cursor:default; opacity:1; }
+.shell .toolbar { padding:10px; gap:8px; flex-wrap:wrap; }
+.shell .toolbarControls { display:flex; flex-wrap:wrap; gap:8px; }
+.shell .toolbarStats { flex-wrap:wrap; gap:10px; }
+.shell .toolbarStats strong { font-size:13px; }
+.shell .toolbar button { min-height:34px; font-size:13px; }
+.shell .conditionControl { gap:3px; flex-wrap:wrap; }
+.shell .conditionControl button { padding-inline:8px; }
+.shell .dentitionControl { flex-wrap:wrap; max-width:100%; }
+.shell .dentitionControl button { padding-inline:8px; font-size:12px; }
+.shell .toothNumber {
+  min-width:0; width:100%; min-height:0; height:26px; white-space:nowrap;
+  padding:0; font:600 13px/1.1 var(--font-sans); font-variant-numeric:tabular-nums;
+}
+.shell .arch { overflow-x:auto; padding-block:4px; }
+.shell .archLabel { min-height:26px; font-size:12px; font-weight:600; white-space:normal; overflow-wrap:anywhere; margin:0; }
+.shell .toothCell { grid-template-rows:70px 26px 40px; gap:2px; padding:2px 0; }
+.shell .lowerArch .toothCell { grid-template-rows:40px 26px 70px; }
+.shell .toothIllustration { height:70px; }
+.shell .teethRow { grid-template-columns:repeat(16,minmax(0,1fr)); min-width:0; gap:2px; }
+.shell .teethRowPrimary { grid-template-columns:repeat(10,minmax(0,1fr)); width:62.5%; }
+.shell .beforeMidline { margin-right:2px; }
+.shell .beforeMidline::after { right:-4px; }
+.shell .surfaceMap:not(.surfaceMapLarge) { max-width:39px; }
+.shell .workspace { grid-template-columns:minmax(0,1fr); }
+.shell .inspectorHeading { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.shell .inspectorHeading h2 { font-size:16px; }
+.shell .inspectorHeading > strong { margin:0; }
+.shell .inspector { border-top:1px solid var(--od-line); gap:10px; padding:12px; grid-template-columns:minmax(0,1fr) 130px; }
+.shell .clinicalMarkers { grid-column:1/-1; grid-row:auto; }
+.shell .clinicalMarkerGrid button { white-space:normal; overflow-wrap:normal; font-size:12px; }
+.shell .focusTooth { min-height:120px; }
+.shell .surfaceMapLarge { width:112px; }
+.quickDiagnosisBackdrop { margin:0; width:100vw; max-width:none; height:100dvh; max-height:none; border:0;
+  --od-bg:#f4f7f8; --od-ink:#172126; --od-surface:#fff; --od-accent:#087e74;
+  --od-muted:#53636b; --od-line:#dce4e6; --od-line-strong:#bdc9cc; }
+.quickDiagnosisBackdrop button { min-height:36px; white-space:normal; }
+.quickDiagnosisBackdrop::backdrop { background:transparent; }
+@container (max-width:620px) {
+  .shell .chartPanel { padding:8px; }
+  .shell .arch { overflow-x:visible; }
+  .shell .teethRow { grid-template-columns:repeat(8,minmax(0,1fr)); row-gap:20px; padding-top:14px; }
+  .shell .teethRowPrimary { grid-template-columns:repeat(5,minmax(0,1fr)); width:70%; }
+  .shell .toothNumber { font-size:12px; }
+  .shell .toothCell { min-width:0; position:relative; grid-template-rows:54px 26px 30px; }
+  .shell .lowerArch .toothCell { grid-template-rows:30px 26px 54px; }
+  .shell .toothIllustration { height:54px; }
+  .shell .beforeMidline { margin-right:0; }
+  .shell .beforeMidline::after { display:none; }
+  .shell .teethRow .toothCell:first-child::before, .shell .beforeMidline + .toothCell::before {
+    content:"Phải"; position:absolute; left:0; top:-16px; font-size:10px; font-weight:700; color:var(--od-muted); white-space:nowrap;
+  }
+  .shell .beforeMidline + .toothCell::before { content:"Trái"; }
+  .shell:lang(en) .teethRow .toothCell:first-child::before { content:"Right"; }
+  .shell:lang(en) .beforeMidline + .toothCell::before { content:"Left"; }
+  .shell .clinicalMarkerGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .shell .inspector { padding:8px; grid-template-columns:minmax(0,1fr) 116px; }
+  .shell .multiSelectionSummary, .shell .selectionScope { grid-column:1/-1; grid-row:auto; }
+  .shell .selectionScope { grid-template-columns:1fr; }
+}
+@container (max-width:370px) {
+  .shell .clinicalMarkerGrid { grid-template-columns:1fr; }
+  .shell .dentitionControl button { padding-inline:5px; font-size:11px; }
+  .shell .toolbar { padding:8px; }
+  .shell .toolbarControls { gap:5px; }
+  .shell .quickDiagnosisButton { font-size:12px; }
+  .shell .inspector { grid-template-columns:1fr; }
+  .shell .focusTooth { grid-row:auto; grid-column:1; }
+  .shell .toolbarStats { justify-content:flex-start; gap:7px; }
+}
+@media print {
+  .shell .toolbar,.shell .inspector,.shell .interarchSummary,.shell .archLabel strong { display:none; }
+  .shell .chartPanel { padding:0; }
+  .shell .teethRow { grid-template-columns:repeat(16,minmax(0,1fr)); min-width:0; }
+  .shell .teethRowPrimary { grid-template-columns:repeat(10,minmax(0,1fr)); width:62.5%; }
+  .shell .toothIllustration { max-height:64px; }
+  .shell .arch { overflow:visible; break-inside:avoid; }
+  .shell .toothNumber { height:18px; }
+  .shell .toothCell { grid-template-rows:64px 18px 32px; }
+  .shell .lowerArch .toothCell { grid-template-rows:32px 18px 64px; }
+  .shell .teethRow .toothCell::before { display:none; }
+  .shell { print-color-adjust:exact; }
+}
+
+/* Shapes and numbers supplement the surface colors, including on paper. */
+.shell .toolbar { display:flex; align-items:center; flex-wrap:wrap; }
+.shell .toolbarControls { flex:1 1 100%; }
+.shell .toolbarStats { width:100%; justify-content:flex-end; }
+.shell .toolbar .conditionControl { flex:1 1 100%; display:flex; flex-wrap:wrap; }
+.shell .toolbar .conditionControl button { display:flex; align-items:center; gap:5px; min-height:36px; font-size:12px; }
+.shell .conditionControl .conditionActive { outline:2px solid #006b65; outline-offset:-2px; background:#effaf7; }
+.shell .toolbar button:disabled { opacity:.55; }
+.shell .toolbar .notation, .shell .brushDetail select {
+  display:inline-block; border:1px solid #9cb4b8; border-radius:6px; padding:0 7px; min-height:36px;
+  width:auto; max-width:100%; font:inherit; font-size:13px; background:white; color:#173338;
+}
+.shell .brushDetail,.shell .brushDetail label {
+  display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; margin:0;
+}
+.shell .brushDetail { gap:12px; }
+.shell .brushDetail input { width:18px; height:18px; accent-color:var(--od-accent); }
+.shell svg.sign { height:16px; width:16px; flex:none; }
+.shell .markerStrip {
+  position:absolute; z-index:4; right:0; top:0; display:flex; flex-direction:column; border-radius:4px;
+  pointer-events:none; align-items:center; background:#fff; box-shadow:0 0 0 1px #b7c9cb;
+  font:bold 10px/1.2 sans-serif; color:#173338;
+}
+.shell .markerStrip svg { width:13px; height:13px; }
+.shell .toothNumber { position:relative; font-family:var(--font-sans,sans-serif); }
+.shell .monitor { position:absolute; right:-2px; top:-3px; font-size:12px; background:white; border-radius:50%; color:#884111; }
+.shell .surfaceMapDisabled { opacity:1; }
+.shell .selectedFindings { grid-column:1/-1; grid-row:1; display:grid; gap:5px; }
+.shell .findingLine,.shell .findingLine span { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:13px; }
+.shell .findingLine span { border:1px solid #cbdcde; border-radius:6px; padding:4px 7px; }
+.shell .findingLine button { display:inline-flex; align-items:center; justify-content:center; width:26px; min-height:26px; color:#445b60; border:0; background:none; }
+.shell .inspector .focusTooth { grid-row:auto; }
+.shell .clinicalMarkerGrid button { display:flex; align-items:center; gap:6px; padding-inline:6px; }
+.shell .clinicalMarkerGrid .sign { margin-left:auto; order:2; }
+.shell .inspector { display:grid; align-items:start; }
+.shell .multiSelectionSummary,.shell .selectionScope { grid-column:1/-1; grid-row:auto; }
+.shell .iconButton { display:inline-flex; align-items:center; justify-content:center; }
+.shell .chartPanel { min-width:0; }
+.shell .inspectorHeading { align-self:center; }
+@container (max-width:520px) {
+  .shell .markerStrip svg { width:11px; height:11px; }
+  .shell .clinicalMarkerGrid button { font-size:12px; }
+  .shell .toolbarStats { justify-content:flex-start; }
+}
+@media print {
+  .shell .markerStrip { box-shadow:none; }
+  .shell .inspector, .shell .toolbar { display:none; }
+}
+.standalone { max-width:1200px; margin:auto; padding:0 12px 18px; --od-line:#ccdede; --od-surface:white; --od-ink:#143137; }
+.standalone .header { display:flex; align-items:center; justify-content:space-between; padding:8px 4px; min-height:56px; flex-wrap:wrap; gap:6px; }
+.standalone .brand { color:#08695e; font-size:17px; font-weight:700; }
+.standalone .header strong { font-size:15px; }
+.shell .stagePanel { display:flex; flex-wrap:wrap; gap:6px; padding:10px; align-items:center; }
+.shell .stageSwitcher { flex:1 1 420px; gap:5px; }
+.shell .stageSwitcher button { white-space:normal; font-size:12px; justify-content:center; }
+.shell .stageContext { min-height:0; padding:0; margin:0; border:0; margin-left:auto; }
+.shell .stageContextActions { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.shell > .inspectorActions { display:flex; justify-content:flex-end; flex-wrap:wrap; margin:0; padding:12px; gap:6px; }
+@container (max-width:520px) {
+  .shell .stageSwitcher button { min-height:42px; padding:5px 3px; }
+  .shell .stageSwitcher button > span { display:none; }
+  .shell .toolbarControls { max-width:100%; }
+  .shell .clinicalMarkerGrid button { gap:3px; }
+}
+@media print {
+  .shell .stageContext, .shell > .inspectorActions { display:none; }
+}
+.shell .inspector { grid-template-columns:minmax(0,1fr) minmax(236px,38%); }
+.shell .inspector .focusTooth { display:flex; gap:14px; align-items:center; justify-content:center; min-height:154px; padding:6px; }
+.shell .focusTooth .toothIllustration { width:76px; height:136px; max-width:none; margin:0; }
+.shell .focusTooth .surfaceMapLarge { width:126px; max-width:60%; }
+.shell .focusTooth .markerStrip { display:none; }
+.shell .surfaceLabel { font-size:11px; }
+.shell .toothNumber:focus-visible { outline:2px solid #006b65; }
+.shell .clinicalMarkerGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.shell .monitor { pointer-events:none; }
+@container (max-width:820px) {
+  .shell .clinicalMarkerGrid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@container (max-width:600px) {
+  .shell .inspector { grid-template-columns:1fr; }
+  .shell .inspector .focusTooth { grid-column:1; }
+  .shell .clinicalMarkerGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container (max-width:370px) {
+  .shell .clinicalMarkerGrid { grid-template-columns:1fr; }
+  .shell .focusTooth .toothIllustration { width:64px; height:116px; }
+  .shell .focusTooth .surfaceMapLarge { width:116px; }
+}

@@ -1,3 +1,4 @@
+export { displayNumber, notations, type Notation } from "./clinical";
 export {
   Odontogram,
   type OdontogramProps,

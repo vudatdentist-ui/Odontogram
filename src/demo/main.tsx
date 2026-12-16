@@ -9,10 +9,12 @@ import {
 import "./demo.css";
 
 const storageKey = "codexdentist-odontogram-demo-stages-v2";
+const embedded = window.parent !== window;
 const legacyStorageKey = "codexdentist-odontogram-demo-v1";
-const parentOrigin =
-  new URLSearchParams(window.location.search).get("parentOrigin") ??
-  window.location.origin;
+const requestedOrigin = new URLSearchParams(window.location.search).get("parentOrigin");
+const parentOrigin = requestedOrigin && URL.canParse(requestedOrigin) &&
+  new URL(requestedOrigin).origin===requestedOrigin && /^https?:/.test(requestedOrigin)
+  ? requestedOrigin : window.location.origin;
 
 function blankSnapshot(): OdontogramData {
   return {
@@ -32,6 +34,7 @@ function blankSnapshot(): OdontogramData {
 }
 
 function readStoredStages(): OdontogramStagesData {
+  if(embedded) return migrateSingleSnapshot(blankSnapshot());
   try {
     const stored = window.localStorage.getItem(storageKey);
     if (stored) {
@@ -80,6 +83,7 @@ function Demo() {
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (
+        event.source !== window.parent ||
         event.origin !== parentOrigin ||
         event.data?.type !== "codexdentist:odontogram-set"
       ) {
@@ -100,6 +104,8 @@ function Demo() {
 
   return (
     <StagedOdontogram
+      embedded={embedded}
+      allowExport={!embedded}
       assetBaseUrl="/odontogram-assets"
       brandHref="https://codexdentist.com"
       defaultStages={defaultStages}
@@ -133,6 +139,7 @@ function migrateSingleSnapshot(snapshot: OdontogramData): OdontogramStagesData {
 }
 
 function persistStages(stages: OdontogramStagesData) {
+  if(embedded) return;
   window.localStorage.setItem(
     storageKey,
     JSON.stringify({ version: 2, stages }),
