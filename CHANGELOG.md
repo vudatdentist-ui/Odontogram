@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0
+
+- Add six-site natural tooth charting with signed gingival margins, probing depth, calculated attachment levels, tri-state flags, mobility and furcation grades.
+- Plot probing depths and export a comparison component for versioned charts. Retain absent and explicitly negative observations separately.
+- Require confirmation before removing periodontal measurements for missing teeth and implants. Test undo, arch switching and v2 persistence.
+
 ## 0.9.0
 
 - Support mixed dentition, English labels and FDI, Universal and Palmer display with stable FDI identifiers.

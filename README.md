@@ -34,6 +34,31 @@ Odontogram FDI 5 mặt mã nguồn mở, dùng được như một React compone
   nhận.
 - Hoàn tác, làm lại, xuất JSON và giao diện responsive.
 
+## Nha chu
+
+Chọn một răng tự nhiên rồi mở **Nha chu**. Dùng danh sách hoặc hai mũi tên
+để chuyển răng. Mỗi răng có sáu điểm ngoài và trong, theo thứ tự gần, giữa,
+xa (MB, B, DB, ML, L, DL). Chọn dấu chấm để bỏ số đo. Bấm ô chảy máu,
+mảng bám hoặc mủ để chuyển lần lượt giữa chưa ghi, có và không.
+Bộ đếm hiển thị số điểm có dấu hiệu trên số điểm đã ghi riêng cho từng chỉ số.
+
+Bảng dùng [quy ước dấu của Đại học Bern](https://www.periodontalchart-online.com/manual/).
+PD là độ sâu thăm dò, GM là vị trí bờ nướu so với đường nối men xê măng,
+dương khi tụt nướu và âm khi ở phía thân răng. Chỉ hiển thị CAL = PD + GM
+khi đã nhập đủ hai giá trị. Biểu đồ cột thể hiện PD. Răng mất và implant
+được loại khỏi bảng này. Chuyển một răng đã đo sang hai trạng thái đó cần
+xác nhận và có thể hoàn tác.
+
+Mỗi răng đã đo có một entry `perio:<FDI>`, `conceptId` là `periodontal`,
+`kind` là `condition`, `status` là `observed` và `scope` là `tooth`.
+Các giá trị trong `attributes` là chuỗi. Giới hạn nhập liệu của phần mềm
+là 0–20 mm cho `MB.pd`, −15 đến 20 mm cho `MB.gm`, 0 hoặc 1 cho
+`MB.bop`, `MB.plaque`, `MB.pus` và 0–3 cho `mobility`, `furcation`.
+Thay MB bằng mã vị trí khác khi cần. Bỏ khóa khi chưa đo. CAL không lưu
+riêng. Ứng dụng tích hợp có thể so sánh hai lần ghi cùng bệnh nhân và cùng
+mốc bằng `<PeriodontalReport entries={current.entries} prior={previous.entries} en={false} />`.
+Bảng so sánh chỉ hiển thị mũi tên cho giá trị thay đổi.
+
 ## Chạy thử
 
 Yêu cầu: Node.js 20 trở lên và npm 10 trở lên.

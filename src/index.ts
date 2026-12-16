@@ -26,3 +26,4 @@ export {
   type StagedOdontogramChange,
   type StagedOdontogramProps,
 } from "./StagedOdontogram";
+export { PeriodontalReport, measurement, sites } from "./Perio";

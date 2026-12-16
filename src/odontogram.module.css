@@ -2133,3 +2133,43 @@
   .shell .focusTooth .toothIllustration { width:64px; height:116px; }
   .shell .focusTooth .surfaceMapLarge { width:116px; }
 }
+.shell .perio,.perioReport { min-width:0; color:#15343c; background:white; font-size:13px; line-height:1.5; font-variant-numeric:tabular-nums; }
+.shell .perio { padding:12px; }
+.perioNav,.perioKey { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0 0 12px; }
+.perioKey { color:#3b5659; font-size:12px; margin:10px 0; }
+.shell .perioNav label { display:flex; gap:6px; align-items:center; margin:0; }
+.shell .perio :is(select,button) { min-width:0; width:auto; max-width:100%; padding:0 4px; border:1px solid #c1d4d6; border-radius:5px; min-height:36px; background:white; font:inherit; color:inherit; }
+.shell .perioNav button { width:36px; font-size:20px; }
+.shell .perio button:not(:disabled):hover { background:#ddf3f0; }
+.shell .perio :is(select,button):focus-visible { outline:2px solid #008071; outline-offset:1px; }
+.shell .perio :is(select,button):disabled { opacity:1; cursor:default; background:#f0f4f4; }
+.perioGrid { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.perioGrid table,.perioReport table { width:100%; border-collapse:collapse; table-layout:fixed; margin:0; text-align:center; color:inherit; font:inherit; }
+.perioGrid :is(th,td),.perioReport :is(th,td) { padding:3px; text-align:center; border:1px solid #d6e4e5; white-space:normal; overflow-wrap:anywhere; }
+.perioGrid th,.perioReport th { background:#f1f7f7; color:#2c5258; font-size:12px; font-weight:600; }
+.perioGrid th:first-child { width:29%; }
+.perioGrid output { color:#00665d; font-weight:700; }
+.shell .perioGrid td :is(select,button) { width:100%; padding:0; min-height:36px; text-align:center; }
+.shell .perioGrid td button { font-size:17px; }
+.shell .perioGrid td button[data-value="1"] { color:#981634; background:#ffebee; font-weight:bold; }
+.shell .perioGrid td button[data-value="0"] { color:#045f52; background:#dcf9f1; }
+.perioPlot { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); border:1px solid #d6e4e5; border-radius:6px; padding:8px 0; font-size:12px; margin-bottom:14px; }
+.perioPlot div { display:flex; gap:3px; align-items:center; flex-direction:column; }
+.perioPlot svg { max-width:100%; }
+.perioReport { margin-top:10px; container-type:inline-size; }
+.perioBlock { break-inside:avoid; margin:8px 0; }
+.perioBlock th:first-child { width:22%; }
+.perioReport table { margin-top:4px; }
+@container (max-width:640px) {
+  .perioGrid { grid-template-columns:minmax(0,1fr); }
+  .shell .perio { padding:7px; }
+  .perioNav { gap:6px; }
+}
+@container (max-width:390px) {
+  .perioGrid :is(th,td),.perioReport :is(th,td) { font-size:11px; padding:1px; }
+  .perioPlot { font-size:10px; }
+}
+@media print {
+  .perioReport { container-type:normal; }
+  .perioReport :is(td,th) { padding:1px; font-size:10px; }
+}

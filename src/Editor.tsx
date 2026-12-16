@@ -29,6 +29,7 @@ import { translate } from "./translate";
 import { Display, BrushDetails, Sign, SymbolMark, describeDetail, displayNumber, notations,
   surfaceDetails, type Detail, type Details, type Notation } from "./clinical";
 import { artwork } from "./artwork";
+import { Perio } from "./Perio";
 import styles from "./odontogram.module.css";
 
 const adultUpperTeeth = [
@@ -1360,6 +1361,7 @@ export function Odontogram({
   const tr=english?translate:(s:string)=>s;
   const [initialData] = useState(() => normalizeDefaultValue(defaultValue));
   const [notation,numberAs]=useState<Notation>(defaultNotation);
+  const [perio,showPerio]=useState(false);
   const [details,setDetails]=useState<Details>(()=>surfaceDetails(defaultValue?.version===2 ? defaultValue : undefined));
   const [brush,setBrush]=useState<Detail>({});
   const noteEdited=useRef(false);
@@ -1517,6 +1519,7 @@ export function Odontogram({
     [bridges, dentition],
   );
   const markedSurfaceCount = Object.keys(activeSurfaceState).length;
+  const periodontal=extraEntries.filter(e=>e.conceptId==="periodontal" && activeToothSet.has(e.target.teeth[0] as ToothId));
   const markedMarkerCount = Object.keys(activeMarkerState).length;
   const quickDiagnosisCount =
     (["both", "upper", "lower"] as const).reduce(
@@ -1531,6 +1534,7 @@ export function Odontogram({
       ...Object.keys(activeSurfaceState),
       ...Object.keys(anatomyState).filter(key=>activeToothSet.has(key.split(".")[0] as ToothId)),
       ...Object.keys(activeMarkerState),
+      ...periodontal.map(e=>e.target.teeth[0]!),
       ...activeBridges.flatMap((bridge) => bridge.teeth),
     ].map((key) => key.split(".")[0]),
   ).size;
@@ -1723,8 +1727,6 @@ export function Odontogram({
           markerTarget
       );
     });
-    saveHistory();
-
     const nextMarkers = { ...markerState };
     const nextMarkerTargets = { ...markerTargetState };
     const nextSurfaces = { ...surfaceState };
@@ -1753,6 +1755,12 @@ export function Odontogram({
       }
     }
 
+    if (!removeFromAll && (marker==="implant" || marker==="missing") &&
+      periodontal.some(e=>selectedToothSet.has(e.target.teeth[0] as ToothId))) {
+      if (!window.confirm(english?"Remove periodontal measurements for the affected teeth?":"Xóa số đo nha chu trên các răng bị ảnh hưởng?")) return;
+      setExtraEntries(current=>current.filter(e=>e.conceptId!=="periodontal" || !selectedToothSet.has(e.target.teeth[0] as ToothId)));
+    }
+    saveHistory();
     setDetails(current=>Object.fromEntries(Object.entries(current).filter(([key])=>nextSurfaces[key])));
     commitMarkerState(() => nextMarkers);
     commitMarkerTargetState(() => nextMarkerTargets);
@@ -1952,7 +1960,12 @@ export function Odontogram({
             {english?"General assessment":"Đánh giá tổng quát"}
             {quickDiagnosisCount > 0 ? <strong>{quickDiagnosisCount}</strong> : null}
           </button>
-          <div className={styles.conditionControl}>
+          <button type="button" className={styles.quickDiagnosisButton} aria-pressed={perio}
+            onClick={()=>showPerio(!perio)}>
+            {perio?(english?"Back to teeth":"Về sơ đồ răng"):(english?"Periodontal":"Nha chu")}
+            {periodontal.length>0 && <strong aria-hidden="true">{periodontal.length}</strong>}
+          </button>
+          {!perio && <div className={styles.conditionControl}>
             {surfaceConditionOptions.map((option) => (
               <button
                 data-condition={option.id}
@@ -1972,8 +1985,8 @@ export function Odontogram({
                 <span className={styles.shortLabel}>{tr(option.shortLabel)}</span>
               </button>
             ))}
-          </div>
-          {!readOnly && <BrushDetails condition={condition} detail={brush} set={setBrush} english={english}/>}
+          </div>}
+          {!perio && !readOnly && <BrushDetails condition={condition} detail={brush} set={setBrush} english={english}/>}
         </div>
         <div className={styles.toolbarStats}>
           <span><strong>{markedToothCount}</strong> {english?"teeth":"răng"}</span>
@@ -1983,7 +1996,11 @@ export function Odontogram({
         </div>
       </section>
 
-      <div className={styles.workspace}>
+      {perio?<Perio en={english} notation={notation} start={selectedTooth}
+        teeth={[...activeToothSet].filter(t=>!isToothUnavailable(markerState,t))}
+        entries={extraEntries} readOnly={readOnly}
+        change={next=>{if(!readOnly){saveHistory();setExtraEntries(next);}}}/>
+      :<div className={styles.workspace}>
         <section className={styles.chartPanel} aria-label={english?"Dental chart":"Sơ đồ răng"}>
           {quickDiagnosisSummary(quickDiagnosis, "both",english).length > 0 ? (
             <button
@@ -2231,7 +2248,7 @@ export function Odontogram({
           </div>
 
         </aside>
-      </div>
+      </div>}
 
 
 

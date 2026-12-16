@@ -91,12 +91,43 @@ with sync_playwright() as p:
             page.locator("[name=restorativeMaterial]").select_option("composite")
         surface(n,"B").press("Enter")
         tooth(n).click()
+    click("Nha chu")
+    picker=page.locator("[name=perioTooth]")
+    assert not picker.locator("option[value='36'],option[value='47']").count()
+    picker.select_option("16")
+    def metric(k):
+        return page.locator(f'[data-metric="{k}"]')
+    for i,site in enumerate(["MB","B","DB","ML","L","DL"]):
+        metric(site+".pd").select_option(str(i+1))
+        expect(metric(site+".cal")).to_have_text("·")
+        metric(site+".gm").select_option(str(i-1))
+        expect(metric(site+".cal")).to_have_text(str(2*i))
+    metric("MB.bop").click()
+    metric("DB.plaque").click()
+    metric("DL.pus").click()
+    metric("DL.pus").click()
+    metric("mobility").select_option("1")
+    metric("furcation").select_option("2")
+    click("Hoàn tác")
+    expect(metric("furcation")).to_have_value("")
+    click("Làm lại")
+    expect(metric("furcation")).to_have_value("2")
+    page.locator("summary").click()
+    capture("perio")
+    page.set_viewport_size({"width":320,"height":844})
+    capture("perio-320")
+    page.set_viewport_size({"width":1280,"height":950})
+    click("Về sơ đồ răng")
     click("Đánh giá tổng quát")
     dialog=page.get_by_role("dialog")
     dialog.locator("textarea").fill("Synthetic assessment")
     dialog.get_by_role("button",name="Đóng",exact=True).click()
     page.reload()
     expect(surface(55,"O")).to_have_attribute("aria-label", re.compile("ICDAS 3"))
+    click("Nha chu")
+    expect(picker).to_have_value("16")
+    expect(metric("DL.cal")).to_have_text("10")
+    click("Về sơ đồ răng")
     tooth(55).click()
     page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
     capture("desktop")
@@ -110,9 +141,37 @@ with sync_playwright() as p:
     assert data["version"]==2 and data["generalAssessment"]["notes"]["both"]=="Synthetic assessment"
     assert rows["surface:55:O"]["attributes"]=={"conditionId":"caries","icdas":"3","followUp":"monitor"}
     assert rows["surface:24:B"]["attributes"]["material"]=="composite"
+    pd=rows["perio:16"]["attributes"]
+    assert pd["MB.bop"]=="1" and pd["DB.plaque"]=="1" and pd["DL.pus"]=="0"
+    assert pd["MB.gm"]=="-1" and pd["DL.pd"]=="6" and "DL.cal" not in pd
+    assert pd["mobility"]=="1" and pd["furcation"]=="2"
     assert rows["marker:12:fracture"]["target"]["region"]=="root"
     assert rows["marker:13:caries"]["target"]["region"]=="crown"
     assert {"marker:36:missing","marker:36:boneLoss","marker:47:implant","marker:47:crown","bridge:adult:11-21"}<=rows.keys()
+    tooth(55).click()
+    tooth(16).click()
+    page.once("dialog",lambda dialog:dialog.dismiss())
+    mark("missing")
+    click("Nha chu")
+    expect(picker).to_have_value("16")
+    expect(metric("DL.cal")).to_have_text("10")
+    click("Về sơ đồ răng")
+    page.once("dialog",lambda dialog:dialog.accept())
+    mark("missing")
+    click("Nha chu")
+    assert not picker.locator("option[value='16']").count()
+    click("Hoàn tác")
+    picker.select_option("16")
+    expect(metric("DL.cal")).to_have_text("10")
+    click("Răng sữa")
+    picker.select_option("55")
+    expect(metric("DL.cal")).to_have_text("·")
+    metric("B.gm").select_option("0")
+    click("Răng vĩnh viễn")
+    picker.select_option("16")
+    expect(metric("DL.cal")).to_have_text("10")
+    click("Hỗn hợp")
+    click("Về sơ đồ răng")
     # Same-origin iframe must not inherit or overwrite the standalone chart.
     page.evaluate("""() => {
         const frame = document.createElement('iframe');
@@ -130,4 +189,4 @@ with sync_playwright() as p:
     assert not errors, errors
     browser.close()
 server.shutdown()
-print("PASS: numbers, surface marks, monitoring, materials, regions, bridges, assessment, undo/redo, persistence, export, mobile")
+print("PASS: numbers, surface marks, monitoring, materials, six-site chart, tooth conflicts, regions, bridges, assessment, undo/redo, persistence, export, mobile")

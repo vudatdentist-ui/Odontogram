@@ -29,7 +29,8 @@ export const Display = createContext<{notation:Notation;details:Details;assetBas
 });
 export function surfaceDetails(input?:OdontogramData):Details {
   const map:Details={};
-  for(const row of input?.entries ?? []) {
+  for(const row of Array.isArray(input?.entries)?input.entries:[]) {
+    if(!Array.isArray(row?.target?.teeth)) continue;
     const {surface,teeth,scope}=row.target;
     if(scope!=="surface" || !surface || !teeth[0]) continue;
     const attrs=row.attributes ?? {};
