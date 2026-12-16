@@ -24,7 +24,7 @@ export const materials = {
 } as const;
 export type Detail = {icdas?:string; material?:string; followUp?:"monitor"};
 export type Details = Record<string,Detail>;
-export const Display = createContext<{notation:Notation;details:Details;assetBaseUrl:string}>({
+export const Display = createContext<{notation:Notation;details:Details;assetBaseUrl:string;pendingFace?:string}>({
   notation:"FDI", details:{}, assetBaseUrl:"/odontogram-assets",
 });
 export function surfaceDetails(input?:OdontogramData):Details {

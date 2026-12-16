@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ClipboardList,
+  ClipboardList, Eraser,
   Trash2,
   Undo2, Redo2,
   X,
@@ -237,6 +237,8 @@ type Dentition = "adult" | "primary";
 type SurfaceCode = "M" | "D" | "B" | "L" | "O" | "I";
 type AnatomyZone = "crown" | "root";
 type ConditionId = (typeof conditionOptions)[number]["id"];
+type Palette = "tooth" | "paint" | {tooth:ToothId; surface:SurfaceCode};
+type SurfaceTool = (typeof surfaceConditionOptions)[number]["id"] | "erase";
 type ClinicalMarkerId = (typeof clinicalMarkerOptions)[number]["id"];
 type MarkerTarget = "tooth" | AnatomyZone;
 type NativeMarkerId =
@@ -465,6 +467,10 @@ export const surfaceNames: Record<SurfaceCode, string> = {
   L: "Lingual / Palatal",
   O: "Occlusal",
   I: "Incisal",
+};
+
+const viSurfaceNames: Record<SurfaceCode,string> = {
+  M:"Mặt gần", D:"Mặt xa", B:"Mặt ngoài", L:"Mặt trong", O:"Mặt nhai", I:"Rìa cắn",
 };
 
 export const anatomyNames: Record<AnatomyZone, string> = {
@@ -1389,7 +1395,16 @@ export function Odontogram({
   const [selectedAnatomyZone, setSelectedAnatomyZone] =
     useState<AnatomyZone | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
-  const [condition, setCondition] = useState<ConditionId>("caries");
+  const [condition, setCondition] = useState<SurfaceTool>("caries");
+  const [palette,setPalette]=useState<Palette>("tooth");
+  const pending=typeof palette==="object"?palette:null;
+  const panel=useRef<HTMLDivElement>(null);
+  function switchPalette(next:"tooth"|"paint") {
+    setPalette(next);
+    setSelectedAnatomyZone(null);
+    setBrush({});
+    setCondition("caries");
+  }
   const [dentition, setDentition] = useState<Dentition|"mixed">(initialDentition);
   const [internalSelectedTeeth, setInternalSelectedTeeth] = useState<ToothId[]>(
     () => normalizeSelectedTeeth(defaultSelectedTeeth),
@@ -1579,7 +1594,7 @@ export function Odontogram({
       ));
 
   const selectTooth = (tooth: ToothId) => {
-    setSelectedAnatomyZone(null);
+    if (palette!=="paint" || !selectedTeeth.includes(tooth)) switchPalette("tooth");
     setSelectedTeeth((current) => {
       if (current.includes(tooth)) {
         return current.filter((selected) => selected !== tooth);
@@ -1589,8 +1604,8 @@ export function Odontogram({
   };
 
   const clearSelection = () => {
+    switchPalette("tooth");
     setSelectedTeeth([]);
-    setSelectedAnatomyZone(null);
   };
 
   const clearSelectedTeethState = () => {
@@ -1665,11 +1680,31 @@ export function Odontogram({
       return;
     }
 
-    const key = surfaceKey(tooth, surface);
-    const previous = surfaceState[key];
+    if (palette!=="paint") {
+      // Direct selection is a preview until confirmed in the palette.
+      const key=surfaceKey(tooth,surface);
+      const tool=surfaceConditionOptions.find(o=>o.id===surfaceState[key]);
+      setSelectedTeeth([tooth]);
+      setSelectedAnatomyZone(null);
+      setCondition(tool?.id ?? "caries");
+      setBrush(tool?details[key] ?? {}:{});
+      setPalette({tooth,surface});
+      requestAnimationFrame(()=>panel.current?.focus());
+      return;
+    }
+    applySurface(tooth,surface,true);
+  };
 
+  const applySurface = (tooth:ToothId,surface:SurfaceCode,toggle:boolean) => {
+    if (readOnly || isToothUnavailable(markerState,tooth)) return;
+    if (condition==="erase") {
+      clearSurface(tooth,surface);
+      return;
+    }
+    const key=surfaceKey(tooth,surface);
+    const previous=surfaceState[key];
     if (previous === condition && details[key]?.icdas===brush.icdas && details[key]?.material===brush.material && details[key]?.followUp===brush.followUp) {
-      clearSurface(tooth, surface);
+      if(toggle) clearSurface(tooth, surface);
       return;
     }
 
@@ -1711,6 +1746,7 @@ export function Odontogram({
     setSelectedTeeth((current) =>
       current.includes(tooth) ? current : [...current, tooth],
     );
+    switchPalette("tooth");
     setSelectedAnatomyZone(zone);
   };
 
@@ -1843,6 +1879,7 @@ export function Odontogram({
     if (!last) return;
 
     const current=capture();
+    if (pending) switchPalette("tooth");
     setDetails(last.details);
     commitSurfaceState(() => last.surfaceState);
     commitAnatomyState(() => last.anatomyState);
@@ -1906,6 +1943,7 @@ export function Odontogram({
       return;
     }
 
+    switchPalette("tooth");
     setDentition(nextDentition);
     setSelectedTeeth([]);
     setSelectedAnatomyZone(null);
@@ -1913,11 +1951,11 @@ export function Odontogram({
 
   return (
     <English.Provider value={english}>
-    <Display.Provider value={{notation,details,assetBaseUrl}}>
+    <Display.Provider value={{notation,details,assetBaseUrl,pendingFace:pending?surfaceKey(pending.tooth,pending.surface):""}}>
     <div className={styles.shell+" "+styles.embedded} data-odontogram="v2" data-notation={notation} lang={english?"en":"vi"}>
       {beforeToolbar}
 
-      <section className={styles.toolbar} aria-label={english?"Surface conditions":"Trạng thái bề mặt"}>
+      <section className={styles.toolbar} aria-label={english?"Chart controls":"Điều khiển sơ đồ"}>
         <div className={styles.toolbarControls}>
           <div className={styles.dentitionControl} aria-label={english?"Dentition":"Loại bộ răng"}>
             <button
@@ -1961,32 +1999,10 @@ export function Odontogram({
             {quickDiagnosisCount > 0 ? <strong>{quickDiagnosisCount}</strong> : null}
           </button>
           <button type="button" className={styles.quickDiagnosisButton} aria-pressed={perio}
-            onClick={()=>showPerio(!perio)}>
+            onClick={()=>{switchPalette("tooth");showPerio(!perio);}}>
             {perio?(english?"Back to teeth":"Về sơ đồ răng"):(english?"Periodontal":"Nha chu")}
             {periodontal.length>0 && <strong aria-hidden="true">{periodontal.length}</strong>}
           </button>
-          {!perio && <div className={styles.conditionControl}>
-            {surfaceConditionOptions.map((option) => (
-              <button
-                data-condition={option.id}
-                key={option.id}
-                type="button"
-                className={
-                  condition === option.id ? styles.conditionActive : undefined
-                }
-                title={tr(option.label)}
-                aria-label={tr(option.label)}
-                onClick={() => {if(condition!==option.id){setCondition(option.id);setBrush({});}}}
-                aria-pressed={condition === option.id}
-                disabled={readOnly}
-              >
-                <Sign id={option.id} color={option.color}/>
-                <span className={styles.fullLabel}>{tr(option.label)}</span>
-                <span className={styles.shortLabel}>{tr(option.shortLabel)}</span>
-              </button>
-            ))}
-          </div>}
-          {!perio && !readOnly && <BrushDetails condition={condition} detail={brush} set={setBrush} english={english}/>}
         </div>
         <div className={styles.toolbarStats}>
           <span><strong>{markedToothCount}</strong> {english?"teeth":"răng"}</span>
@@ -2032,7 +2048,7 @@ export function Odontogram({
                 markerState={markerState} markerTargetState={markerTargetState} bridges={activeBridges}
                 readOnly={readOnly} selectedAnatomyZone={selectedAnatomyZone}
                 diagnosisSummary={i===0?quickDiagnosisSummary(quickDiagnosis,jaw,english):[]}
-                condition={condition} onOpenDiagnosis={()=>setQuickDiagnosisScope(jaw)}
+                onOpenDiagnosis={()=>setQuickDiagnosisScope(jaw)}
                 onSelectTooth={selectTooth} onSelectAnatomy={selectAnatomy}
                 onSetSurface={setSurface} onClearSurface={clearSurface}
               />)}
@@ -2044,10 +2060,19 @@ export function Odontogram({
           ) : null}
         </section>
 
-        <aside className={styles.inspector}>
+        <aside className={styles.inspector} data-single={selectedTeeth.length===1}
+          onKeyDown={event=>{
+            if (event.key==="Escape" && palette!=="tooth") {
+              event.stopPropagation();
+              switchPalette("tooth");
+              panel.current?.focus();
+            }
+          }}>
           {selectedTeeth.length>0 && <div className={styles.selectedFindings}>
             {displayedSelectedTeeth.map(n=><div key={n} className={styles.findingLine}>
               <b>{notation} {displayNumber(n,notation)}{notation!=="FDI" && " · FDI "+n}</b>
+              {selectedTeeth.length===1 && <em>{tr(toothType(n))}</em>}
+              {pending?.tooth===n && <strong>{english?surfaceNames[pending.surface]:viSurfaceNames[pending.surface]} · {pending.surface}</strong>}
               {toothSurfaces(n).map(code=>{
                 const key=surfaceKey(n,code), option=conditionFor(surfaceState[key]);
                 if(!option) return null;
@@ -2058,36 +2083,21 @@ export function Odontogram({
               })}
               {clinicalMarkerOptions.filter(m=>hasMarker(markerState,n,m.id)).map(m=>{
                 const region=markerTargetState[markerKey(n,m.id)] ?? m.defaultTarget;
-                return <span key={m.id}><Sign color={m.color} id={m.id}/>{tr(m.label)}{region!=="tooth" && " · "+tr(anatomyNames[region])}</span>;
+                return <span key={m.id}><Sign color={m.color} id={m.id}/>{tr(m.label)}{region!=="tooth" && " · "+tr(anatomyNames[region])}
+                  {!readOnly && <button type="button" aria-label={(english?"Remove ":"Bỏ ")+n+" "+tr(m.label)}
+                    onClick={()=>{
+                      const key=markerKey(n,m.id);
+                      saveHistory();
+                      commitMarkerState(state=>{const next={...state};delete next[key];return next;});
+                      commitMarkerTargetState(state=>{const next={...state};delete next[key];return next;});
+                    }}><X size={14}/></button>}
+                </span>;
               })}
               {bridges.filter(b=>b.teeth.includes(n)).map(b=><span key={b.id}><Sign id="bridge" color="#775621"/>{english?"Bridge":"Cầu răng"} · {b.teeth.join("–")}</span>)}
+              {selectedTeeth.length===1 && <button type="button" className={styles.deselect}
+                aria-label={english?"Deselect tooth":"Bỏ chọn răng"} onClick={clearSelection}><X size={16}/></button>}
             </div>)}
           </div>}
-          <div className={styles.inspectorHeading}>
-            <div>
-              <h2>
-                {selectedTeeth.length === 0
-                  ? (english?"No selection":"Chưa chọn răng")
-                  : selectedTeeth.length > 1
-                  ? displayedSelectedTeeth.length+(english?" teeth":" răng")
-                  : notation+" "+displayNumber(previewTooth,notation)}
-              </h2>
-            </div>
-            {selectedTeeth.length > 1 ? null : (
-              <strong>
-                {selectedTeeth.length === 0
-                  ? (english?"0 teeth":"0 răng")
-                  : hasMarker(markerState, previewTooth, "implant") &&
-              hasMarker(markerState, previewTooth, "crown")
-                  ? (english?"Implant + Crown":"Implant + Mão")
-                  : hasMarker(markerState, previewTooth, "missing")
-                    ? tr("Mất răng")
-                    : hasMarker(markerState, previewTooth, "implant")
-                      ? "Implant"
-                      : tr(toothType(previewTooth))}
-              </strong>
-            )}
-          </div>
 
           {selectedTeeth.length > 0 && selectedAnatomyZone ? (
             <div className={styles.selectionScope}>
@@ -2145,7 +2155,6 @@ export function Odontogram({
                 <SurfaceMap
                   tooth={previewTooth}
                   state={surfaceState}
-                  condition={condition}
                   large
                   disabled={readOnly || selectedToothUnavailable}
                   onSetSurface={setSurface}
@@ -2155,22 +2164,39 @@ export function Odontogram({
             </>
           )}
 
-          <div className={styles.clinicalMarkers}>
+          <div ref={panel} tabIndex={-1} className={styles.clinicalMarkers} data-palette={palette==="tooth"?"tooth":"surface"}>
             <div className={styles.clinicalMarkersHeading}>
-              <span>{english?"Clinical markers":"Ký hiệu lâm sàng"}</span>
-              <strong>
-                {
-                  clinicalMarkerOptions.filter(
-                    (marker) =>
-                      selectedTeeth.some(
-                        (tooth) =>
-                          markerState[markerKey(tooth, marker.id)] === true,
-                      ),
-                  ).length + (selectedBridge ? 1 : 0)
-                }
-              </strong>
+              <span>{english?"Clinical symbols":"Ký hiệu lâm sàng"}</span>
+              <div className={styles.dentitionControl} role="group" aria-label={english?"Target":"Phạm vi"}>
+                <button type="button" aria-pressed={palette==="tooth"} className={palette==="tooth"?styles.dentitionActive:undefined}
+                  onClick={()=>{if (palette!=="tooth") switchPalette("tooth");}}>{english?"Tooth":"Răng"}</button>
+                <button type="button" aria-pressed={palette!=="tooth"} className={palette!=="tooth"?styles.dentitionActive:undefined}
+                  onClick={()=>{if(palette==="tooth") switchPalette("paint");}}>{english?"Surface":"Mặt răng"}</button>
+              </div>
             </div>
-            <div className={styles.clinicalMarkerGrid}>
+            {palette!=="tooth"?<>
+              <div className={styles.clinicalMarkerGrid+" "+styles.surfaceTools}>
+                {surfaceConditionOptions.map(option=><button type="button" key={option.id}
+                  data-condition={option.id} disabled={readOnly} aria-pressed={!readOnly && condition===option.id}
+                  className={!readOnly && condition===option.id?styles.clinicalMarkerActive:undefined}
+                  onClick={()=>{if(condition!==option.id){setBrush({});setCondition(option.id);}}}>
+                  <Sign id={option.id} color={option.color}/><span>{tr(option.label)}</span>
+                </button>)}
+                <button type="button" data-condition="erase" disabled={readOnly} aria-pressed={!readOnly && condition==="erase"}
+                  className={!readOnly && condition==="erase"?styles.clinicalMarkerActive:undefined}
+                  onClick={()=>{setCondition("erase");setBrush({});}}>
+                  <Eraser size={18} aria-hidden="true"/><span>{english?"Erase surface":"Xóa mặt"}</span>
+                </button>
+              </div>
+              {!readOnly && <div className={styles.toolSettings}>
+                {condition!=="erase" && <BrushDetails condition={condition} detail={brush} set={setBrush} english={english}/>}
+                {pending ? <button type="button" className={styles.applyFace} disabled={!selectedToothSet.has(pending.tooth) ||
+                  (condition==="erase" && !surfaceState[surfaceKey(pending.tooth,pending.surface)])}
+                  onClick={()=>{applySurface(pending.tooth,pending.surface,false);switchPalette("tooth");}}>
+                  {condition==="erase"?(english?"Erase":"Xóa"):(english?"Apply":"Ghi")} · {notation} {displayNumber(pending.tooth,notation)} · {pending.surface}
+                </button> : <span>{condition==="erase"?(english?"Click a surface to erase":"Chạm vào mặt răng để xóa"):(english?"Click a surface to apply":"Chạm vào mặt răng để ghi")}</span>}
+              </div>}
+            </>:<div className={styles.clinicalMarkerGrid}>
               {clinicalMarkerOptions.map((marker) => {
                 const expectedTarget = markerTargetForSelection(
                   marker.id,
@@ -2244,7 +2270,7 @@ export function Odontogram({
                 <BridgePreview /><Sign id="bridge" color="#775621"/>
                 <span>{english?"Bridge":"Cầu răng"}</span>
               </button>
-            </div>
+            </div>}
           </div>
 
         </aside>
@@ -2374,7 +2400,6 @@ function Arch({
   readOnly,
   selectedAnatomyZone,
   diagnosisSummary,
-  condition,
   onOpenDiagnosis,
   onSelectTooth,
   onSelectAnatomy,
@@ -2391,7 +2416,6 @@ function Arch({
   readOnly: boolean;
   selectedAnatomyZone: AnatomyZone | null;
   diagnosisSummary: string[];
-  condition: ConditionId;
   onOpenDiagnosis: () => void;
   onSelectTooth: (tooth: ToothId) => void;
   onSelectAnatomy: (tooth: ToothId, zone: AnatomyZone) => void;
@@ -2481,7 +2505,6 @@ function Arch({
             <SurfaceMap
               tooth={tooth}
               state={state}
-              condition={condition}
               disabled={
                 readOnly || isToothUnavailable(markerState, tooth)
               }
@@ -2882,14 +2905,13 @@ function SurfaceMap({
 }: {
   tooth: ToothId;
   state: SurfaceState;
-  condition: ConditionId;
   large?: boolean;
   disabled?: boolean;
   onSetSurface: (tooth: ToothId, surface: SurfaceCode) => void;
   onClearSurface: (tooth: ToothId, surface: SurfaceCode) => void;
 }) {
   const english=useContext(English);
-  const {details}=useContext(Display);
+  const {details,pendingFace}=useContext(Display);
   const layout = surfaceLayout(tooth);
   const ordered = [
     { position: "top", code: layout.top, path: "M 10 10 H 90 L 68 32 H 32 Z" },
@@ -2912,7 +2934,7 @@ function SurfaceMap({
         const current = state[surfaceKey(tooth, code)];
         const currentCondition = conditionFor(current);
         const detail=describeDetail(details[surfaceKey(tooth,code)],english);
-        const label = `${english?"Tooth":"Răng"} ${tooth}, ${english?"surface":"mặt"} ${surfaceNames[code]}${
+        const label = `${english?"Tooth":"Răng"} ${tooth}, ${english?surfaceNames[code]:viSurfaceNames[code]}${
           currentCondition ? `, ${english?translate(currentCondition.label):currentCondition.label}` : ""
         }${detail?", "+detail:""}`;
 
@@ -2920,6 +2942,7 @@ function SurfaceMap({
           <path
             className={styles.surface}
             data-surface={tooth+"-"+code}
+            aria-pressed={pendingFace===surfaceKey(tooth,code)}
             data-position={position}
             d={path}
             fill={currentCondition?.color ?? "#ffffff"}

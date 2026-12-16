@@ -1,4 +1,4 @@
-import { PerioOverview } from "./PerioOverview";
+import { PerioOverview, toothOrder } from "./PerioOverview";
 import { useRef, useState } from "react";
 import type { OdontogramEntry as Entry } from "./data-model";
 import { displayNumber, type Notation } from "./clinical";
@@ -47,7 +47,8 @@ function Legend({en}:{en:boolean}) {
 export function PeriodontalReport({entries,en,prior=[]}:{entries:Entry[];en:boolean;prior?:Entry[]}) {
   const rows=entries.filter(e=>e.conceptId==="periodontal");
   const old=prior.filter(e=>e.conceptId==="periodontal");
-  const teeth=[...new Set([...rows,...old].map(e=>e.target.teeth[0]!))].sort();
+  const recorded=new Set([...rows,...old].map(e=>e.target.teeth[0]!));
+  const teeth=toothOrder.filter(t=>recorded.has(t));
   if(!teeth.length) return null;
   return <section className={styles.perioReport} data-perio-report="">
     <strong>{en?"Periodontal chart":"Biểu đồ nha chu"} · FDI</strong>

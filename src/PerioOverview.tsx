@@ -1,14 +1,15 @@
-import { useState } from "react";
 import { displayNumber, type Notation } from "./clinical";
 import type { OdontogramEntry as Entry } from "./data-model";
 import styles from "./odontogram.module.css";
 
-const arches = [
+export const arches = [
   ["18","17","16","15","14","13","12","11","21","22","23","24","25","26","27","28"],
   ["55","54","53","52","51","61","62","63","64","65"],
   ["85","84","83","82","81","71","72","73","74","75"],
   ["48","47","46","45","44","43","42","41","31","32","33","34","35","36","37","38"],
-];
+] as const;
+const jaws = [[arches[0],arches[1]],[arches[3],arches[2]]] as const;
+export const toothOrder = jaws.flat(2);
 const flagCodes=["bop","plaque","pus"] as const;
 const flagColors=["#af2541","#76550d","#683dae"];
 const shapes=["●","■","▲"];
@@ -69,7 +70,8 @@ function Plot({points,attrs,low,high}:{points:Point[];attrs:Attrs;low:number;hig
 }
 type Props={en:boolean;rows:Entry[];teeth:string[];notation:Notation;active?:string;pick?:(tooth:string)=>void};
 export function PerioOverview({en,rows,teeth,notation,active,pick}:Props) {
-  const [inside,setInside]=useState(false);
+  const permanent=teeth.some(t=>Number(t)<50);
+  const primary=teeth.some(t=>Number(t)>50);
   const labels=en?["Bleeding","Plaque","Suppuration"]:["Chảy máu","Mảng bám","Mủ"];
   const map=new Map(rows.filter(e=>e.target.teeth.length===1).map(e=>[e.target.teeth[0],e.attributes??{}]));
   const available=new Set(teeth);
@@ -91,34 +93,44 @@ export function PerioOverview({en,rows,teeth,notation,active,pick}:Props) {
       <span>{en?"Solid = present · outline = absent · dot = unrecorded":"Đặc = có · rỗng = không · chấm nhỏ = chưa ghi"}</span>
       <span>┄ CEJ</span><b>● GM</b><b>■ CAL</b><span>{low} … {high} mm</span>
     </div>
-    {pick && <div className={styles.switchSide}>{[false,true].map(side=><button key={String(side)} type="button"
-      aria-pressed={inside===side} onClick={()=>setInside(side)}>{sideName(side)}</button>)}</div>}
-    {(pick?[inside]:[false,true]).map(side=><div key={String(side)}>
-      {arches.map((arch,idx)=>{
-        if(!arch.some(t=>available.has(t))) return null;
-        const jaw=idx<2?(en?"Upper":"Hàm trên"):(en?"Lower":"Hàm dưới");
-        return <section key={idx} className={styles.perioArch}>
-          <header>{jaw} · {arch.length===10?(en?"Primary":"Răng sữa"):(en?"Permanent":"Vĩnh viễn")} · {sideName(side)} · PD (mm)</header>
-          <div className={styles.quadrants}>
-            {[arch.slice(0,arch.length/2),arch.slice(arch.length/2)].map((group,j)=>
-              <div key={j} className={styles.quadrant} data-size={group.length}>
-                {group.map(t=>{
-                  const attrs=map.get(t)??{},sites=orderedSites(t,side);
-                  const points=sites.map(s=>sample(attrs,s));
-                  const title="FDI "+t+" · "+points.map(p=>p.site+" "+(p.pd??"·")).join(" / ");
-                  const cell=<>
-                    <strong>{displayNumber(t,notation)}</strong>
-                    <Plot points={points} attrs={attrs} low={low} high={high}/>
-                    <span>{points.map(p=><span key={p.site}>{p.pd??"·"}</span>)}</span>
-                  </>;
-                  if(!available.has(t)) return <div className={styles.unavailable} key={t}>{displayNumber(t,notation)}</div>;
-                  return pick?<button key={t} type="button" aria-label={title} title={title} data-perio-fdi={t} aria-pressed={active===t}
-                    onClick={()=>pick(t)}>{cell}</button>:<div key={t}>{cell}</div>;
-                })}
-              </div>)}
-          </div>
+    <div className={styles.jaws} data-jaws="" role="region" tabIndex={0}
+      aria-label={en?"Both arches, probing depth in millimetres":"Hai hàm, độ sâu túi theo milimét"}>
+      {jaws.map((groups,index)=>{
+        const upper=index===0;
+        const name=upper?(en?"Upper":"Hàm trên"):(en?"Lower":"Hàm dưới");
+        const sides=upper?[false,true]:[true,false];
+        return <section className={styles.perioArch} key={name} data-jaw={upper?"upper":"lower"} aria-label={name}>
+          <header><strong>{name}</strong><span>PD (mm)</span></header>
+          {groups.map((group,g)=>{
+            const milk=g===1;
+            if(milk?!primary:!permanent) return null;
+            return <div key={g} className={styles.archTrack} data-set={milk?"primary":"adult"}>
+              <div className={styles.trackLabels}>
+                <span>{sideName(sides[0]!)}</span>
+                <b>{primary && permanent?(milk?(en?"Primary":"Sữa"):(en?"Adult":"Vĩnh viễn")):notation}</b>
+                <span>{sideName(sides[1]!)}</span>
+              </div>
+              {group.map(t=>{
+                const attrs=map.get(t)??{};
+                const enabled=available.has(t);
+                const faces=sides.map(inside=>orderedSites(t,inside).map(s=>sample(attrs,s)));
+                const title="FDI "+t+" · "+faces.flat().map(p=>p.site+" "+(p.pd??"·")).join(" / ");
+                const face=(i:number)=><span className={styles.perioSide} data-side={sides[i]?"oral":"buccal"}>
+                  {enabled && <>
+                    <Plot points={faces[i]!} attrs={attrs} low={low} high={high}/>
+                    <span className={styles.probeNumbers}>{faces[i]!.map(p=><span key={p.site}>{p.pd??"·"}</span>)}</span>
+                  </>}
+                </span>;
+                const cell=<>{face(0)}<strong>{displayNumber(t,notation)}</strong>{face(1)}</>;
+                return pick && enabled?
+                  <button type="button" key={t} className={styles.archTooth} data-perio-fdi={t}
+                    title={title} aria-label={title} aria-pressed={active===t} onClick={()=>pick(t)}>{cell}</button>:
+                  <div key={t} className={styles.archTooth} data-empty={!enabled} data-report-fdi={t}>{cell}</div>;
+              })}
+            </div>;
+          })}
         </section>;
       })}
-    </div>)}
+    </div>
   </div>;
 }

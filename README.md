@@ -9,9 +9,12 @@ Odontogram FDI 5 mặt mã nguồn mở, dùng được như một React compone
   Chuyển giữa FDI, [Universal](https://www.ada.org/publications/cdt/glossary-of-dental-terms) và
   [Palmer](https://www.imi.org.uk/wp-content/uploads/2022/03/NG_Dental_Photo_2_0_S.pdf#page=10).
   Mã lưu trữ, lựa chọn và sự kiện luôn dùng FDI.
-- Chọn công cụ rồi bấm mặt M, D, B, L hoặc O/I, hoặc dùng Enter và Space.
-  Lặp lại với cùng chi tiết để xóa. Chọn một răng để xem ảnh phóng to,
-  thao tác trên thân và chân răng hoặc xóa từng ghi nhận.
+- Bảng ký hiệu nằm dưới sơ đồ. Chọn **Răng** để thao tác trên thân và
+  chân răng, xem ảnh phóng to hoặc xóa từng ghi nhận.
+- Bấm trực tiếp một mặt M, D, B, L hoặc O/I để xem và sửa. Chọn **Ghi**
+  để lưu thay đổi cho mặt đó hoặc nhấn Esc để hủy.
+- Để đánh dấu liên tiếp, mở **Mặt răng**, chọn ký hiệu rồi bấm từng mặt
+  hoặc dùng Enter và Space. Lặp lại với cùng chi tiết hoặc dùng **Xóa mặt** để xóa.
 - Mỗi công cụ có hình riêng. Dấu kiểm là lành mạnh, chấm tròn là sâu răng,
   hình vuông là mối hàn, hình thoi là inlay/onlay. Mòn răng, trám bít hố
   rãnh và mặt dán có ký hiệu riêng. Mặt trống là chưa ghi nhận.
@@ -42,8 +45,10 @@ xa (MB, B, DB, ML, L, DL). Chọn dấu chấm để bỏ số đo. Bấm ô ch�
 mảng bám hoặc mủ để chuyển lần lượt giữa chưa ghi, có và không.
 Bộ đếm hiển thị số điểm có dấu hiệu trên số điểm đã ghi riêng cho từng chỉ số.
 
-Mở **Toàn hàm** để chuyển giữa mặt ngoài và mặt trong. Bấm ô răng để
-đến đúng bảng số đo. Số bên dưới mỗi ô là PD. Đường đứt đoạn là CEJ.
+Mở **Toàn hàm** để xem hai hàm. Mỗi răng có một cột với mặt ngoài và
+mặt trong ở hai phía của số răng. Trên màn hình nhỏ, cuộn ngang để xem
+các răng cùng vị trí ở hai hàm. Bấm ô răng để đến đúng bảng số đo.
+Số bên dưới mỗi ô là PD. Đường đứt đoạn là CEJ.
 Vòng tròn, hình vuông và tam giác lần lượt thể hiện chảy máu, mảng bám và
 mủ. Ký hiệu đặc là có, rỗng là không, chấm nhỏ là chưa đánh giá. Tỷ lệ
 phần trăm chỉ tính trên các vị trí đã ghi cho dấu hiệu đó trong bộ răng

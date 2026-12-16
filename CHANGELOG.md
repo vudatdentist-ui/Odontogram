@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0
+
+- Consolidate tooth and surface symbols below the chart. Review a single surface before applying an edit or select a tool for repeated marking.
+- Align buccal and oral observations in one column per tooth across two arches in the overview and report. Keep both arches aligned on small screens.
+- Test palette switching, cancellation, direct edits, keyboard navigation and six-site chart layout.
+
 ## 0.11.0
 
 - Navigate full-mouth charts by quadrant and side. Show CEJ, margin and attachment level tracks with site-specific marks and recorded denominators.
