@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0
+
+- Navigate full-mouth charts by quadrant and side. Show CEJ, margin and attachment level tracks with site-specific marks and recorded denominators.
+- Include both sides in comparison reports. Test quadrant orientation, missing observations, focused selection and primary dentition on narrow screens.
+
 ## 0.10.0
 
 - Add six-site natural tooth charting with signed gingival margins, probing depth, calculated attachment levels, tri-state flags, mobility and furcation grades.

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { PerioOverview } from "./PerioOverview";
+import { useRef, useState } from "react";
 import type { OdontogramEntry as Entry } from "./data-model";
 import { displayNumber, type Notation } from "./clinical";
 import styles from "./odontogram.module.css";
@@ -34,13 +35,9 @@ export function setMetric(entries:Entry[],tooth:string,key:string,value:string):
   });
   return next;
 }
-function ratio(entries:Entry[],key:string) {
-  const tested=entries.flatMap(e=>Object.entries(e.attributes ?? {}).filter(([k])=>k.endsWith("."+key)));
-  return tested.filter(([,v])=>v==="1").length+"/"+tested.length;
-}
 function score(value:string) {return value==="1"?"+":value==="0"?"−":"·";}
 function Legend({en}:{en:boolean}) {
-  return <div className={styles.perioKey}>
+  return <div className={styles.perioLegend}>
     <span>{en?"PD · depth (mm)":"PD · độ sâu (mm)"}</span>
     <span>{en?"GM · margin from CEJ (+ recession, − coronal)":"GM · bờ nướu so với CEJ (+ tụt, − về phía thân)"}</span>
     <span>CAL = PD + GM (mm)</span>
@@ -55,6 +52,7 @@ export function PeriodontalReport({entries,en,prior=[]}:{entries:Entry[];en:bool
   return <section className={styles.perioReport} data-perio-report="">
     <strong>{en?"Periodontal chart":"Biểu đồ nha chu"} · FDI</strong>
     <Legend en={en}/>
+    {rows.length>0 && <PerioOverview rows={rows} en={en} teeth={rows.map(r=>r.target.teeth[0]!)} notation="FDI"/>}
     {old.length>0 && <p>{en?"Previous → selected":"Bản trước → bản đang xem"}</p>}
     {teeth.map(tooth=>{
       const data=values(rows.find(e=>e.target.teeth[0]===tooth));
@@ -84,6 +82,8 @@ export function PeriodontalReport({entries,en,prior=[]}:{entries:Entry[];en:bool
 type Props={entries:Entry[];teeth:string[];start?:string|undefined;en:boolean;readOnly:boolean;notation:Notation;change:(entries:Entry[])=>void};
 export function Perio({entries,teeth,start,en,readOnly,notation,change}:Props) {
   const rows=entries.filter(e=>e.conceptId==="periodontal" && teeth.includes(e.target.teeth[0]!));
+  const picker=useRef<HTMLSelectElement>(null);
+  const [overview,toggle]=useState(false);
   const [current,pick]=useState(start ?? rows[0]?.target.teeth[0] ?? "");
   const tooth=teeth.includes(current)?current:teeth[0];
   if(!tooth) return <p>{en?"No natural teeth available":"Không còn răng tự nhiên để ghi"}</p>;
@@ -99,13 +99,17 @@ export function Perio({entries,teeth,start,en,readOnly,notation,change}:Props) {
   }
   return <section className={styles.perio} aria-label={en?"Periodontal chart":"Biểu đồ nha chu"}>
     <div className={styles.perioNav}>
+      <button type="button" className={styles.overviewToggle} aria-expanded={overview}
+        onClick={()=>toggle(!overview)}>{en?"Full mouth":"Toàn hàm"}</button>
       <button type="button" aria-label={en?"Previous tooth":"Răng trước"} disabled={at===0} onClick={()=>pick(teeth[at-1]!)}>‹</button>
-      <select name="perioTooth" aria-label={en?"Tooth":"Răng"} value={tooth} onChange={e=>pick(e.target.value)}>
+      <select ref={picker} name="perioTooth" aria-label={en?"Tooth":"Răng"} value={tooth} onChange={e=>pick(e.target.value)}>
         {teeth.map(t=><option key={t} value={t}>{notation} {label(t)}{rows.some(r=>r.target.teeth[0]===t)?" ✓":""}</option>)}
       </select>
       <button type="button" aria-label={en?"Next tooth":"Răng sau"} disabled={at===teeth.length-1} onClick={()=>pick(teeth[at+1]!)}>›</button>
       {(["mobility","furcation"] as const).map(k=><label key={k}>{labels[k][+en]} {input(k,labels[k][+en]!,grades)}</label>)}
     </div>
+    {overview && <PerioOverview en={en} rows={rows} teeth={teeth} notation={notation} active={tooth}
+      pick={t=>{pick(t);toggle(false);picker.current?.focus();}}/>}
     <div className={styles.perioGrid}>
       {[sites.slice(0,3),sites.slice(3)].map((side,i)=><table key={i}>
         <thead><tr><th>{i===0?(en?"Buccal":"Ngoài"):(en?"Oral":"Trong")}</th>
@@ -127,9 +131,6 @@ export function Perio({entries,teeth,start,en,readOnly,notation,change}:Props) {
       </table>)}
     </div>
     <Legend en={en}/>
-    <div className={styles.perioKey}>
-      {flags.map(k=><strong key={k}>{labels[k][+en]} {ratio(rows,k)}</strong>)}
-    </div>
     <div className={styles.perioPlot}>
       {sites.map(site=>{
         const pd=measurement(data,site,"pd");
