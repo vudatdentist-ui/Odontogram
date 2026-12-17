@@ -1,0 +1,82 @@
+{
+  "version": 5,
+  "repository": "vudatdentist-ui/Odontogram",
+  "baseline_sha": "60df178ecc6490339f48afc25c1aa35db0b194a9",
+  "reviewed_at": "2026-12-07",
+  "selected_task": null,
+  "next_action": "Review ODO-H01 with owner; establish behavioral baseline before refactor.",
+  "blockers": [
+    "Behavioral baseline and current runtime/consumer verification not established."
+  ],
+  "tasks": [
+    {
+      "id": "ODO-H01",
+      "goal": "Establish behavioral baseline",
+      "status": "PROPOSED",
+      "scope": [
+        "src/",
+        "tests/",
+        "package.json",
+        "package-lock.json",
+        ".github/"
+      ],
+      "checks": [
+        "typecheck",
+        "build",
+        "demo",
+        "browser"
+      ],
+      "acceptance": [
+        "FDI, migration, selection, undo and treatment stage fixtures pass; desktop/mobile evidence."
+      ],
+      "depends_on": [],
+      "approval": null,
+      "evidence": [],
+      "blockers": []
+    },
+    {
+      "id": "ODO-H02",
+      "goal": "Separate domain/state/geometry from rendering",
+      "status": "PROPOSED",
+      "scope": [
+        "src/",
+        "tests/"
+      ],
+      "checks": [
+        "typecheck",
+        "build",
+        "demo",
+        "browser"
+      ],
+      "acceptance": [
+        "Public data API and clinical behavior remain compatible."
+      ],
+      "depends_on": [
+        "ODO-H01"
+      ],
+      "approval": null,
+      "evidence": [],
+      "blockers": []
+    }
+  ],
+  "crypto_inventory": [
+    {
+      "boundary": "Host application TLS/storage",
+      "status": "UNKNOWN",
+      "algorithm": null,
+      "evidence": []
+    },
+    {
+      "boundary": "Package release integrity",
+      "status": "UNKNOWN",
+      "algorithm": null,
+      "evidence": []
+    },
+    {
+      "boundary": "Dependencies and signing",
+      "status": "UNKNOWN",
+      "algorithm": null,
+      "evidence": []
+    }
+  ]
+}

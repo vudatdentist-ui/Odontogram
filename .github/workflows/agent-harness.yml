@@ -1,0 +1,42 @@
+name: Agent harness v5
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: agent-harness-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate harness and self-tests
+        run: |
+          python .harness/harness.py self-test
+          python .harness/harness.py validate
+          python .harness/harness.py plan
+      - name: Check PR scope (read-only; protected changes need independent review)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python .harness/harness.py gate --base "$BASE_SHA"
+      - name: Read-only scheduled health check on default branch
+        if: github.event_name == 'schedule' && github.ref_name == github.event.repository.default_branch
+        run: python .harness/harness.py monitor --probe
+      - name: State and recovery readiness (no network or mutation)
+        if: github.event_name != 'schedule'
+        run: |
+          python .harness/harness.py monitor
+          python .harness/harness.py recovery
