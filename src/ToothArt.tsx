@@ -3,6 +3,7 @@ import { anatomy, isFront, isRight, isUpper, view, type Anatomy } from "./anatom
 import { nothing, type Look, type Mark } from "./chart";
 import type { OdontogramRegion, OdontogramSurface } from "./data-model";
 import { at, blob, c, dressed, facePaint, patch, Round, sameLook, workPaint, type Paint } from "./paint";
+import { BracketFront, BridgeFront, CrownFront, DentureFront, ImplantFront, InlayFront, Stuff, VeneerFront, workOf } from "./Prosthetics";
 
 /** Where a face shows on the front of the crown. The inner face is turned away and is only on the map. */
 function spot(surface: OdontogramSurface, a: Anatomy): { x: number; y: number; rx: number; ry: number } | null {
@@ -52,7 +53,7 @@ const Picture = memo(function Picture({ tooth, look, bed, left, right }: { tooth
   const recede = there("recession") ? 5 * Number(at(m.recession, "grade") || 1) : 0, loss = there("boneLoss") ? L * [.24, .24, .42, .62][Number(at(m.boneLoss, "grade") || 1)]! : 0;
   // A sound tooth shows its outside. What happens in the nerve opens it up.
   const inside = ["pulpitis", "periapical", "rootCanal", "post", "apicoectomy"].some(id => m[id]);
-  const pulpitis = there("pulpitis"), canal = m.rootCanal, crownMark = m.crown, top = -view.rootRoom;
+  const pulpitis = there("pulpitis"), canal = m.rootCanal, top = -view.rootRoom;
   const fronts = a.roots.filter(root => !root.behind), tips = fronts.map(root => root.tip);
 
   // Gum and bone meet the neighbours at the same height on either side; beside a gap the papilla is lost.
@@ -70,18 +71,16 @@ const Picture = memo(function Picture({ tooth, look, bed, left, right }: { tooth
     <clipPath id={`${uid}c`}><rect x={-half - 8} y={from} width={a.width + 16} height={-from + 60} /></clipPath>
     {a.roots.map((root, i) => <path key={i} d={root.canal} opacity={root.behind ? .7 : 1} />)}
   </g>;
-  // A crown of any material is as round as the tooth it covers; one still to be made lets the tooth show through.
-  const cap = (paint: Paint, extra?: ReactNode) => <g strokeLinejoin="round"><path d={a.crown} fill={paint.fill} fillOpacity={paint.fill === c.planSoft ? .62 : 1} />{extra}
-    {paint.fill !== c.planSoft && <><Round id={`${uid}j`} d={a.crown} tone={paint.fill === c.enamel ? c.shade : c.dark} /><g clipPath={`url(#${uid}k)`} opacity={paint.fill === c.enamel ? 1 : .42}>{a.swell.map((s, i) => <ellipse key={i} cx={s.x} cy={s.y} rx={s.rx} ry={s.ry} fill={`url(#${uid}h)`} />)}{a.back && <path d={a.grooves} fill="none" stroke={c.dark} strokeWidth="1" strokeLinecap="round" opacity=".4" />}</g></>}
-    <path d={a.crown} {...paint} fill="none" strokeWidth="2" /></g>;
-  const crownPaint = crownMark && workPaint(crownMark), bridgePaint = bridge && workPaint(bridge);
-  const pontic = !!bridge && gone && implant === undefined, collar = (mark: Mark) => at(mark, "material") === "pfm" && mark.look !== "plan" ? <path d={a.crown} fill={c.steel} clipPath={`url(#${uid}n)`} /> : null;
+  const crownMark = m.crown, lab = (["inlay", "onlay", "overlay", "endocrown"] as const).find(id => m[id]), held = look.denture, sideways = (from: boolean, to: boolean) => flipX > 0 ? { before: from, after: to } : { before: to, after: from };
 
   const body = <>
+    {/* The narrow space around each root, and the dense bone that lines it. */}
+    {bed && !buried && [...a.roots].filter(root => root.d).map((root, i) => <g key={i} fill="none" strokeLinejoin="round" clipPath={`url(#${uid}u)`}><path d={root.d} stroke={c.rootShade} strokeWidth="7" opacity=".1" /><path d={root.d} stroke={c.enamel} strokeWidth="4.2" opacity=".62" /></g>)}
     {[...a.roots.filter(root => root.behind), ...fronts].filter(root => root.d).map((root, i) => <g key={i}><path d={root.d} fill={root.behind ? c.rootBack : c.root} />
-      <Round id={`${uid}r${i}`} d={root.d} tone={c.rootShade} deep={.9} /><path d={root.d} fill="none" stroke={c.edge} strokeWidth=".9" strokeLinejoin="round" opacity={root.behind ? .7 : 1} /></g>)}
+      <Round id={`${uid}r${i}`} d={root.d} tone={c.rootShade} deep={.9} /><path d={root.d} fill="none" stroke={c.rootShade} strokeWidth=".8" strokeLinejoin="round" opacity={root.behind ? .75 : 1} /></g>)}
+    <g fill="none" stroke="#fff" strokeLinejoin="round">{fronts.map((root, i) => <g key={i}><path d={root.canal} strokeWidth="6" opacity=".12" /><path d={root.canal} strokeWidth="3.2" opacity=".16" /><path d={root.canal} strokeWidth="1" opacity=".2" /></g>)}</g>
     {!remnant && <>
-      <linearGradient id={`${uid}e`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-4" y2={h}><stop offset="0" stopColor={c.warm} /><stop offset=".42" stopColor={c.enamel} /><stop offset=".8" stopColor={c.enamel} /><stop offset="1" stopColor={c.cool} /></linearGradient>
+<linearGradient id={`${uid}e`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-5" y2={h}><stop offset="0" stopColor={c.warm} /><stop offset=".3" stopColor={c.body} /><stop offset={isFront(tooth) ? ".68" : ".84"} stopColor={c.body} /><stop offset="1" stopColor={c.cool} /></linearGradient>
       {a.back && !broken && <><path d={a.back} fill={there("discolored") ? c.stone : c.warm} /><path d={a.back} fill={c.shade} opacity=".22" /><path d={a.back} fill="none" stroke={c.edge} strokeWidth=".8" strokeLinejoin="round" /></>}
       <path d={a.crown} fill={there("discolored") ? c.stone : `url(#${uid}e)`} />
       <Round id={`${uid}w`} d={a.crown} tone={c.shade} />
@@ -89,7 +88,7 @@ const Picture = memo(function Picture({ tooth, look, bed, left, right }: { tooth
         {a.swell.map((s, i) => <ellipse key={i} cx={s.x} cy={s.y} rx={s.rx} ry={s.ry} fill={`url(#${uid}h)`} />)}
         <path d={a.grooves} fill="none" stroke={c.shade} strokeWidth={a.back ? 2.6 : 4.4} strokeLinecap="round" opacity={a.back ? .16 : .038} /><path d={a.grooves} fill="none" stroke={c.shade} strokeWidth=".9" strokeLinecap="round" opacity={a.back ? .55 : 0} />
       </g>
-      <path d={a.crown} fill="none" stroke={c.edge} strokeWidth=".6" opacity=".55" /><path d={a.rim} fill="none" stroke={c.edge} strokeWidth="1" strokeLinejoin="round" />
+      <path d={a.crown} fill="none" stroke={c.edge} strokeWidth=".6" opacity=".5" /><path d={a.rim} fill="none" stroke={c.edge} strokeWidth=".9" strokeLinejoin="round" />
     </>}
     {/* The nerve, or what took its place. */}
     {canal?.look === "done" || canal?.look === "worn" ? <>
@@ -105,7 +104,7 @@ const Picture = memo(function Picture({ tooth, look, bed, left, right }: { tooth
 
   const front = !crownless && !buried && <g clipPath={`url(#${uid}k)`}>
     {there("hypoplasia") && [[-.42, .3, .2], [.2, .22, .15], [.36, .62, .2], [-.18, .72, .16]].map(([x, y, r]) => <path key={x} d={blob} transform={`translate(${x! * half} ${y! * h}) scale(${r! * half} ${r! * half * .7})`} fill={c.stone} stroke={c.dark} strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
-    {faces.B?.id === "veneer" && (() => { const paint = workPaint(faces.B!), place = `translate(0 ${h * .085}) scale(.86 .87)`; return <g transform={place}><path d={a.crown} fill={paint.fill} />{faces.B!.look !== "plan" && <><Round id={`${uid}y`} d={a.crown} tone={c.dark} deep={.7} /><g opacity=".4">{a.swell.map((s, i) => <ellipse key={i} cx={s.x} cy={s.y} rx={s.rx} ry={s.ry} fill={`url(#${uid}h)`} />)}</g></>}<path d={a.crown} {...paint} fill="none" strokeWidth="1.9" strokeLinejoin="round" /></g>; })()}
+    {faces.B?.id === "veneer" && <VeneerFront id={`${uid}V`} a={a} mark={faces.B} />}
     {(Object.entries(faces) as [OdontogramSurface, Mark][]).map(([surface, mark]) => {
       const place = spot(surface, a), paint = facePaint(mark);
       if (!place || mark.id === "veneer" || mark.id === "sound") return null;
@@ -117,7 +116,8 @@ const Picture = memo(function Picture({ tooth, look, bed, left, right }: { tooth
         {at(mark, "origin") === "recurrent" && <><path d={filled(surface, a, isFront(tooth))} fill={c.doneSoft} stroke={c.done} strokeWidth="1.2" /></>}
         <g transform={`translate(${x} ${y})`}><path d={blob} transform={`scale(${rx * 1.22} ${ry * 1.22})`} fill={c.badSoft} opacity=".85" /><path d={blob} transform={`scale(${rx * .92} ${ry * .92})`} fill={paint.fill} stroke={paint.stroke} strokeWidth={paint.fill === c.badSoft ? 1 : 0} vectorEffect="non-scaling-stroke" />
           {paint.fill !== c.badSoft && <ellipse rx={rx * .92} ry={ry * .92} fill={`url(#${uid}v)`} />}{Number(at(mark, "icdas")) > 4 && <path d={blob} transform={`scale(${rx * .5} ${ry * .5})`} fill={c.dark} />}</g></g>;
-      return <g key={surface}><path d={filled(surface, a, isFront(tooth))} fill={paint.fill} />{mark.look !== "plan" && <Round id={`${uid}s${surface}`} d={filled(surface, a, isFront(tooth))} tone={c.dark} deep={.4} />}<path d={filled(surface, a, isFront(tooth))} {...paint} fill="none" strokeWidth="1.5" strokeLinejoin="round" /></g>;
+      const shape = filled(surface, a, isFront(tooth)), stuffed = mark.look !== "plan" && !!at(mark, "material");
+      return <g key={surface}>{stuffed && <Stuff id={`${uid}f${surface}`} work={workOf(mark)} from={h * .2} to={h} />}<path d={shape} fill={stuffed ? `url(#${uid}f${surface})` : paint.fill} />{mark.look !== "plan" && <Round id={`${uid}s${surface}`} d={shape} tone={c.dark} deep={.4} />}<path d={shape} {...paint} fill="none" strokeWidth="1.5" strokeLinejoin="round" /></g>;
     })}
   </g>;
   const decay = (where: OdontogramRegion, mark: Mark) => {
@@ -136,6 +136,7 @@ const Picture = memo(function Picture({ tooth, look, bed, left, right }: { tooth
       <radialGradient id={`${uid}v`}><stop offset="0" stopColor={c.dark} stopOpacity=".75" /><stop offset=".5" stopColor={c.dark} stopOpacity=".18" /><stop offset="1" stopColor={c.dark} stopOpacity="0" /></radialGradient>
       {/* The gum has no edge towards the bone: it fades into it. */}
       <linearGradient id={`${uid}m`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={-16.5 - loss} y2={-2.5 - loss}><stop offset="0" stopColor={c.bone} /><stop offset="1" stopColor={c.gum} /></linearGradient>
+      <clipPath id={`${uid}u`}><path d={gum} /></clipPath>
       {/* What a break left standing. */}
       <clipPath id={`${uid}b`}><path d={remnant ? `M${-half - 9} ${top - 9}H${half + 9}V4L${a.neck * .6} 1.5L${a.neck * .24} 6L${-a.neck * .2} 1L${-a.neck * .6} 5.5L${-half - 9} 2Z` : `M${-half - 9} ${top - 9}H${half + 9}V${h * .3}L${half * .62} ${h * .36}L${half * .5} ${h * .54}L${half * .2} ${h * .58}L${half * .12} ${h * .8}L${-half * .12} ${h + 9}H${-half - 9}Z`} /></clipPath>
       {bed && <>
@@ -154,32 +155,20 @@ const Picture = memo(function Picture({ tooth, look, bed, left, right }: { tooth
         </g>
         {(remnant || broken) && <path d={remnant ? `M${-a.neck - 1} 3L${-a.neck * .6} 5.5L${-a.neck * .2} 1L${a.neck * .24} 6L${a.neck * .6} 1.5L${a.neck + 1} 4` : `M${half * .92} ${h * .3}L${half * .62} ${h * .36}L${half * .5} ${h * .54}L${half * .2} ${h * .58}L${half * .12} ${h * .8}L${-half * .02} ${h * .97}`} fill="none" stroke={remnant ? c.ink : c.bad} strokeWidth={remnant ? 1.5 : 2.2} strokeLinejoin="round" strokeLinecap="round" />}
         {m.post && (() => {
-          const paint = workPaint(m.post!), root = a.roots.find(r => r.behind) ?? a.roots[0]!, dash = paint.strokeDasharray;
-          return <g stroke={paint.stroke} strokeDasharray={dash} fill={paint.fill} strokeWidth="1.4" strokeLinejoin="round"><clipPath id={`${uid}p`}><rect x={-half} y={-L * .62} width={a.width} height={L} /></clipPath>
-            <g clipPath={`url(#${uid}p)`}><path d={root.canal} strokeWidth="4" strokeDasharray={undefined} /><path d={root.canal} stroke={paint.fill} strokeWidth="1.6" strokeDasharray={undefined} /></g><path d={a.chamber} /></g>;
+          const work = workOf(m.post!), root = a.roots.find(one => one.behind) ?? a.roots[0]!, metal = at(m.post, "material") === "metal";
+          return <g stroke={work.edge} strokeDasharray={work.dash} strokeWidth="1.3" strokeLinejoin="round"><Stuff id={`${uid}ps`} work={{ ...work, stuff: metal ? "steel" : "porcelain" }} from={-L * .6} to={h * .5} /><clipPath id={`${uid}p`}><rect x={-half} y={-L * .62} width={a.width} height={L} /></clipPath>
+            <g clipPath={`url(#${uid}p)`} fill={`url(#${uid}ps)`}><path d={root.canal} strokeWidth="4" strokeDasharray={undefined} /><path d={root.canal} stroke={metal ? c.steelSoft : "#f3f9fc"} strokeWidth="1.6" strokeDasharray={undefined} /></g><path d={a.chamber} fill={`url(#${uid}ps)`} /></g>;
         })()}
         {m.apicoectomy && tips.map(([x, y]) => <g key={x}><rect x={x - 7.5} y={y - 4} width="15" height="11" fill={c.bone} opacity={m.apicoectomy!.look === "plan" ? 0 : 1} /><path d={`M${x - 5.6} ${y + 7}H${x + 5.6}`} stroke={workPaint(m.apicoectomy!).stroke} strokeDasharray={workPaint(m.apicoectomy!).strokeDasharray} strokeWidth="2.4" strokeLinecap="round" /></g>)}
-        {crownPaint && !remnant && cap(crownPaint, collar(crownMark!))}
+        {lab && !remnant && <InlayFront id={`${uid}I`} a={a} mark={m[lab]!} kind={lab} />}
+        {crownMark && !remnant && <CrownFront id={`${uid}C`} a={a} mark={crownMark} />}
       </g>}
 
       {/* What marks an impacted tooth from one that is merely on its way: the follicle that keeps it. */}
       {there("impacted") && <ellipse cy="-30.5" rx={half - 1.6} ry="21" fill="none" stroke={c.bad} strokeWidth="1.7" strokeDasharray="3 2.6" />}
-      {implant && <g stroke={workPaint(implant).stroke} strokeDasharray={workPaint(implant).strokeDasharray} strokeLinejoin="round" strokeWidth="1.5">
-        {(() => {
-          const plan = implant.look === "plan", screw = "M-5.6 -4L-5.2 -34Q-4.6 -42 0 -43.5Q4.6 -42 5.2 -34L5.6 -4Z";
-          return <><path d={screw} fill={plan ? c.planSoft : c.steelSoft} stroke="none" />{!plan && <Round id={`${uid}i`} d={screw} tone={c.dark} deep={.6} />}
-            <path d={Array.from({ length: 7 }, (_, i) => { const y = -8.5 - i * 4.7, w = 7.4 - i * .32; return `M${-w} ${y + 1.5}L${w} ${y - 1.5}`; }).join("")} fill="none" strokeWidth="1.5" strokeDasharray="none" strokeLinecap="round" />
-            <path d={screw} fill="none" strokeWidth="1.2" /><path d={crownMark || bridge ? "M-4.6 -4H4.6L4.2 6H-4.2Z" : "M-7.4 -4H7.4L6.6 2.6Q0 6 -6.6 2.6Z"} fill={plan ? c.planSoft : c.steel} strokeWidth="1.3" /></>;
-        })()}
-      </g>}
-      {gone && crownPaint && cap(crownPaint, collar(crownMark!))}
-      {bridgePaint && <>
-        <g strokeWidth="2.2" stroke={bridgePaint.stroke} fill={bridgePaint.fill} strokeDasharray={bridgePaint.strokeDasharray}>{bridge!.before && <path d={flipX > 0 ? `M${-half} ${h * .4}H${-half * .7}V${h * .66}H${-half}` : `M${half} ${h * .4}H${half * .7}V${h * .66}H${half}`} />}{bridge!.after && <path d={flipX > 0 ? `M${half} ${h * .4}H${half * .7}V${h * .66}H${half}` : `M${-half} ${h * .4}H${-half * .7}V${h * .66}H${-half}`} />}</g>
-        <g transform={pontic ? "translate(0 1.5)" : undefined}>{cap(bridgePaint, collar(bridge!))}</g>
-      </>}
-      {m.denture && <g strokeLinejoin="round">{gone ? <><path d={a.crown} {...workPaint(m.denture)} strokeWidth="2" /><path d={`M${-half} 1Q0 -5 ${half} 1V9Q${half * .5} 5 0 9Q${-half * .5} 5 ${-half} 9Z`} fill={m.denture.look === "plan" ? c.planSoft : c.gumLine} stroke={workPaint(m.denture).stroke} strokeWidth="1.6" strokeDasharray={workPaint(m.denture).strokeDasharray} /></>
-        : <path d={`M${half * .86} ${h * .62}C${half * .4} ${h * .28} ${-half * .5} ${h * .28} ${-half * .8} ${h * .5}M${half * .86} ${h * .62}V${h * .2}`} fill="none" stroke={workPaint(m.denture).stroke} strokeWidth="3" strokeLinecap="round" />}</g>}
-
+      {implant && <ImplantFront id={`${uid}T`} mark={implant} carries={crownMark || bridge ? "crown" : m.denture ? "denture" : null} />}
+      {gone && crownMark && <CrownFront id={`${uid}C`} a={a} mark={crownMark} natural={false} />}
+      {bridge && <BridgeFront id={`${uid}B`} a={a} mark={bridge} hangs={gone && !implant} {...sideways(bridge.before, bridge.after)} />}
       {bed && !gone && !buried && <><linearGradient id={`${uid}g`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={-15 - loss} y2="0"><stop offset="0" stopColor={there("periodontitis") ? c.bad : c.gum} stopOpacity="0" /><stop offset="1" stopColor={there("periodontitis") ? c.bad : c.gum} stopOpacity={there("periodontitis") ? .34 : .6} /></linearGradient><path d={gum} fill={`url(#${uid}g)`} /></>}
       {bed && loss > 0 && line(bone, { stroke: c.bad, strokeWidth: 1.6, strokeDasharray: "2.6 2" })}
       {bed && line(gum, there("periodontitis") ? { stroke: c.bad, strokeWidth: 2.2 } : { stroke: c.gumLine, strokeWidth: 1.2 })}
@@ -188,7 +177,8 @@ const Picture = memo(function Picture({ tooth, look, bed, left, right }: { tooth
       {there("periapical") && at(m.periapical, "form") === "abscess" && <><path d={`M${Math.min(half - 7, tips.at(-1)![0]) + 3} ${tips.at(-1)![1] + 7}C${half * .98} ${-L * .7} ${half * .8} ${-L * .5} ${half * .84} -13`} fill="none" stroke={c.bad} strokeWidth="1.8" strokeLinecap="round" strokeDasharray=".1 3.2" /><circle cx={half * .84} cy="-9" r="2.8" fill={c.bad} stroke={c.badSoft} strokeWidth="1.2" /></>}
       {recede > 0 && <path d={`M${-a.neck * .3} ${-3.4 - recede}H${a.neck * .3}M0 ${-3.4 - recede}V-3M${-a.neck * .3} -3H${a.neck * .3}`} stroke={c.bad} strokeWidth="1.7" fill="none" strokeLinecap="round" />}
       {there("calculus") && !crownless && <path d={`M${-a.neck - 1.4} 5C${-a.neck - 1} -1 ${-a.neck * .6} -5 0 -5S${a.neck + 1} -1 ${a.neck + 1.4} 5C${a.neck * .9} 7 ${a.neck * .74} 3 ${a.neck * .5} 4.6S${a.neck * .2} 1.6 0 3S${-a.neck * .3} 5 ${-a.neck * .5} 3.4S${-a.neck * .9} 8 ${-a.neck - 1.4} 5Z`} fill={c.gold} stroke={c.dark} strokeWidth=".9" strokeOpacity=".75" strokeLinejoin="round" />}
-      {m.bracket && !crownless && <g stroke={workPaint(m.bracket).stroke} strokeDasharray={workPaint(m.bracket).strokeDasharray}><path d={`M${-half} ${h * .46}H${half}`} strokeWidth="1.8" /><rect x="-6" y={h * .46 - 5} width="12" height="10" fill={m.bracket.look === "plan" ? c.planSoft : c.steelSoft} strokeWidth="1.8" /></g>}
+      {m.denture && <DentureFront id={`${uid}D`} a={a} mark={m.denture} hangs={gone} {...sideways(!!held?.before, !!held?.after)} />}
+      {m.bracket && !crownless && <BracketFront id={`${uid}K`} a={a} mark={m.bracket} />}
       {/* On a buried tooth these move up to where it lies. */}
       <g transform={buried ? `translate(0 ${-29 - h * .5})` : undefined}>
       {m.fracture && !broken && !gone && (() => {

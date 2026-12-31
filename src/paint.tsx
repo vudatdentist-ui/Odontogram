@@ -8,14 +8,14 @@ export const dressed = (className?: string) => className ? `${styles.paint} ${cl
 export const c = {
   ink: "var(--od-ink)", enamel: "var(--od-enamel)", root: "var(--od-root)", rootBack: "var(--od-root-back)", pulp: "var(--od-pulp)", gum: "var(--od-gum)", gumLine: "var(--od-gum-line)",
   bone: "var(--od-bone)", bad: "var(--od-bad)", badSoft: "var(--od-bad-soft)", dark: "var(--od-dark)", done: "var(--od-done)", doneSoft: "var(--od-done-soft)", plan: "var(--od-plan)", planSoft: "var(--od-plan-soft)",
-  edge: "var(--od-edge)", shade: "var(--od-shade)", warm: "var(--od-enamel-warm)", cool: "var(--od-enamel-cool)", rootShade: "var(--od-root-shade)",
+  edge: "var(--od-edge)", shade: "var(--od-shade)", warm: "var(--od-enamel-warm)", body: "var(--od-enamel-body)", cool: "var(--od-enamel-cool)", rootShade: "var(--od-root-shade)",
   steel: "var(--od-steel)", steelSoft: "var(--od-steel-soft)", gold: "var(--od-gold)", stone: "var(--od-stone)",
 };
 export type Paint = { fill: string; stroke: string; strokeDasharray?: string };
 /** How treatment looks: blue when it is there, amber and dashed when it is still to do, red edge when it must be replaced. */
 export function workPaint(mark: Mark): Paint {
   if (mark.look === "plan") return { fill: c.planSoft, stroke: c.plan, strokeDasharray: "3.4 2.4" };
-  const fills: Record<string, string> = { ceramic: c.enamel, pfm: c.enamel, composite: c.doneSoft, gic: c.doneSoft, amalgam: c.steel, metal: c.steel, gold: c.gold, temporary: c.enamel, fiber: c.enamel };
+  const fills: Record<string, string> = { ceramic: "#e4eff7", pfm: "#e4eff7", zirconia: "#ffffff", composite: c.doneSoft, gic: c.doneSoft, amalgam: c.steel, metal: c.steel, gold: c.gold, temporary: c.enamel, fiber: c.enamel };
   const material = String(mark.entry.attributes?.material ?? "");
   return { fill: fills[material] ?? c.doneSoft, stroke: mark.look === "worn" ? c.bad : c.done, ...(material === "temporary" ? { strokeDasharray: "1.2 2.2" } : {}) };
 }
@@ -32,7 +32,7 @@ export const blob = "M-1-.15C-1.05-.8-.45-1.05 0-.92C.35-1.1.95-.8.92-.2C1.1.3.7
 export const patch = "M-1 0C-1-.85-.7-1 0-1C.7-1 1-.85 1 0C1 .85.7 1 0 1C-.7 1-1 .85-1 0Z";
 
 /** Two looks are the same when they show the same findings; the drawing is then left as it is. */
-export const sameLook = (a: Look, b: Look) => a === b || a.bridge?.entry === b.bridge?.entry && a.bridge?.before === b.bridge?.before && a.bridge?.after === b.bridge?.after && (["marks", "faces", "regions"] as const).every(kind => {
+export const sameLook = (a: Look, b: Look) => a === b || a.bridge?.entry === b.bridge?.entry && a.bridge?.before === b.bridge?.before && a.bridge?.after === b.bridge?.after && a.denture?.before === b.denture?.before && a.denture?.after === b.denture?.after && (["marks", "faces", "regions"] as const).every(kind => {
   const [x, y] = [a[kind] as Record<string, Mark>, b[kind] as Record<string, Mark>], keys = Object.keys(x);
   return keys.length === Object.keys(y).length && keys.every(key => x[key]!.entry === y[key]?.entry);
 });

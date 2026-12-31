@@ -33,7 +33,7 @@ export type EditorProps = {
 const pictures: Record<string, [tooth: string, from: number]> = {
   caries: ["16", -6], pulpitis: ["11", -16], periapical: ["11", -57], fracture: ["11", 1], hypoplasia: ["11", 2], discolored: ["11", 1], calculus: ["16", -16], periodontitis: ["16", -24], recession: ["16", -28], boneLoss: ["16", -42],
   mobility: ["16", -10], furcation: ["16", -28], missing: ["16", -30], erupting: ["16", -30], unerupted: ["16", -50], impacted: ["16", -52], remnant: ["16", -30], displaced: ["16", -8], supernumerary: ["16", -58], rootCanal: ["11", -26], post: ["11", -26],
-  apicoectomy: ["11", -52], crown: ["16", -10], implant: ["16", -42], denture: ["16", -14], bracket: ["16", -8], extraction: ["16", -8], bridge: ["16", -10],
+  apicoectomy: ["11", -52], inlay: ["16", -10], onlay: ["16", -10], overlay: ["16", -10], endocrown: ["16", -10], crown: ["16", -10], implant: ["16", -42], denture: ["16", -16], bracket: ["16", -8], extraction: ["16", -8], bridge: ["16", -10],
 };
 function pictureOf(id: string, planned: boolean): { tooth: string; look: Look; part: [number, number] } {
   const [tooth, from] = pictures[id] ?? ["16", -10], attributes: NonNullable<Entry["attributes"]> = ["recession", "boneLoss", "mobility", "furcation"].includes(id) ? { grade: "2" } : {};
@@ -42,6 +42,8 @@ function pictureOf(id: string, planned: boolean): { tooth: string; look: Look; p
   return { tooth, look: looks(entries).get(tooth)!, part: [from, anatomy(tooth).width] };
 }
 
+/** The symbols of a group; a bridge stands with the crowns. */
+const symbolsOf = (group: Finding["group"]) => findings.filter(item => item.group === group).flatMap(item => item.id === "post" ? [bridgeFinding as Finding, item] : [item]);
 const inUse = (entries: readonly Entry[]) => entries.some(entry => entry.target.teeth.some(isPrimary));
 
 export function Editor({
@@ -216,8 +218,8 @@ export function Editor({
           {held && <p role="status">{t(`Đang đặt “${say(findingById(held)!.label, false)}”. Bấm vào từng răng; bấm lại ký hiệu hoặc Esc để dừng.`, `Placing “${say(findingById(held)!.label, true)}”. Press each tooth; press the symbol again or Esc to stop.`)}</p>}
           <div className={styles.tabs} role="group" aria-label={t("Nhóm ký hiệu", "Symbol groups")}>{groups.map(([id, title]) => <button type="button" key={id} data-group={id} aria-pressed={group === id} onClick={() => setGroup(id)}>{say(title, english)}</button>)}</div>
           {groups.map(([id, title]) => <section key={id} data-open={group === id || undefined} aria-label={say(title, english)}>
-            <header><h3>{say(title, english)}</h3>{id === "treatment" && timing}</header>
-            <div className={styles.symbols}>{[...findings.filter(item => item.group === id), ...(id === "treatment" ? [bridgeFinding as Finding] : [])].map(item => <Symbol key={item.id} finding={item} english={english} planned={planned && isTreatment(item.id)}
+            <header><h3>{say(title, english)}</h3>{(id === "treatment" || id === "prosthetic") && timing}</header>
+            <div className={styles.symbols}>{symbolsOf(id).map(item => <Symbol key={item.id} finding={item} english={english} planned={planned && isTreatment(item.id)}
               held={held === item.id} teeth={selected} entries={entries} blocked={item.id === "bridge" ? !span(selected) : selected.length > 0 && !selected.some(tooth => item.fits?.(tooth) ?? true)} onPick={() => pick(item.id)} />)}</div>
           </section>)}
         </div>}

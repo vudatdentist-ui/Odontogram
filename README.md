@@ -14,10 +14,14 @@ Odontogram FDI 5 mặt mã nguồn mở, dùng được như một React compone
 - Không dùng ảnh. Toàn bộ là SVG vẽ bằng mã, đổi màu bằng biến CSS.
 - Năm mặt răng M, D, B, L, O/I trên hình mặt nhai thật; dấu hiện cả ở mặt nhai
   lẫn mặt ngoài. Bấm lại cùng ký hiệu để bỏ.
-- 7 ký hiệu mặt răng: sâu răng (ICDAS 1–6, sâu tái phát), mối hàn, inlay/onlay,
-  trám bít hố rãnh, mặt dán, mòn răng, lành mạnh; kèm vật liệu.
-- 28 ký hiệu cho cả răng, chia bốn nhóm: bệnh lý, lợi và xương, vị trí răng,
-  điều trị. Mỗi ký hiệu có mức độ, hướng, vật liệu hoặc độ riêng.
+- 6 ký hiệu mặt răng: sâu răng (ICDAS 1–6, sâu tái phát), mối hàn, trám bít hố
+  rãnh, mặt dán, mòn răng, lành mạnh; kèm vật liệu.
+- 32 ký hiệu cho cả răng, chia năm nhóm: bệnh lý, lợi và xương, vị trí răng, điều
+  trị, phục hình. Mỗi ký hiệu có mức độ, hướng, vật liệu hoặc độ riêng.
+- Phục hình vẽ theo vật liệu thật (sứ, zirconia, sứ kim loại, vàng, kim loại, nhựa):
+  inlay O/MO/DO/MOD, onlay phủ múi ngoài hoặc múi trong, overlay, table-top, vonlay,
+  endocrown, mão trên cùi răng, cầu trụ mão và cầu cánh dán, implant, hàm tháo lắp
+  nhựa, khung kim loại và toàn hàm.
 - Điều trị có ba tình trạng: đã có (xanh), cần làm (vàng, nét đứt), cần thay
   (viền đỏ). Mỗi ký hiệu một hình nên in đen trắng vẫn đọc được.
 - Chọn nhiều răng rồi đặt một ký hiệu, hoặc cầm một ký hiệu rồi bấm từng răng.

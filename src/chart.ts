@@ -1,5 +1,5 @@
 import { archOf, isPrimary, isTooth, surfacesOf } from "./anatomy";
-import { choiceText, contradicts, faceById, facesGone, findingById, bridge as bridgeFinding, isWork, say, statusText } from "./catalog";
+import { choiceText, contradicts, faceById, facesGone, findingById, bridge as bridgeFinding, isTreatment, isWork, say, statusText } from "./catalog";
 import type { GeneralAssessmentState, LegacyOdontogramData, OdontogramData, OdontogramDataInput, OdontogramEntry as Entry, OdontogramRegion, OdontogramSurface } from "./data-model";
 
 type Attributes = NonNullable<Entry["attributes"]>;
@@ -36,7 +36,7 @@ export function faceEntry(tooth: string, surface: OdontogramSurface, id: string,
 export function markEntry(tooth: string, id: string, region?: OdontogramRegion, attributes: Attributes = {}, planned = false): Entry {
   const finding = findingById(id)!, part = (finding.regions && region) || finding.region;
   return {
-    id: markId(tooth, id), conceptId: `marker.${id}`, kind: finding.kind, status: planned && finding.group === "treatment" ? "planned" : finding.status,
+    id: markId(tooth, id), conceptId: `marker.${id}`, kind: finding.kind, status: planned && isTreatment(id) ? "planned" : finding.status,
     target: { scope: part ? "region" : "tooth", teeth: [tooth], ...(part ? { region: part } : {}), dentition: dentition(tooth) }, attributes: { markerId: id, ...attributes },
   };
 }
@@ -84,7 +84,7 @@ function fromFirstVersion(old: LegacyOdontogramData): Entry[] {
 
 export type Mark = { entry: Entry; id: string; look: "bad" | "done" | "plan" | "worn" };
 /** Everything there is to draw on one tooth. */
-export type Look = { marks: Record<string, Mark>; faces: Partial<Record<OdontogramSurface, Mark>>; regions: Partial<Record<OdontogramRegion, Mark>>; bridge?: Mark & { before: boolean; after: boolean } };
+export type Look = { marks: Record<string, Mark>; faces: Partial<Record<OdontogramSurface, Mark>>; regions: Partial<Record<OdontogramRegion, Mark>>; bridge?: Mark & { before: boolean; after: boolean }; denture?: { before: boolean; after: boolean } };
 const lookOf = (entry: Entry, work: boolean): Mark["look"] => entry.status === "planned" ? "plan" : entry.attributes?.replace ? "worn" : work ? "done" : "bad";
 export const nothing: Look = { marks: {}, faces: {}, regions: {} };
 export function looks(entries: readonly Entry[]): Map<string, Look> {
@@ -93,11 +93,13 @@ export function looks(entries: readonly Entry[]): Map<string, Look> {
   for (const entry of entries) {
     const { type, id } = conceptOf(entry), tooth = entry.target.teeth[0];
     if (!tooth) continue;
-    if (type === "mark") of(tooth).marks[id] = { entry, id, look: lookOf(entry, findingById(id)!.group === "treatment") };
+    if (type === "mark") of(tooth).marks[id] = { entry, id, look: lookOf(entry, isTreatment(id)) };
     if (type === "face") of(tooth).faces[entry.target.surface!] = { entry, id, look: lookOf(entry, isWork(id)) };
     if (type === "region") of(tooth).regions[entry.target.region!] = { entry, id, look: lookOf(entry, isWork(id)) };
     if (type === "bridge") entry.target.teeth.forEach((each, i, teeth) => { of(each).bridge = { entry, id, look: lookOf(entry, true), before: i > 0, after: i < teeth.length - 1 }; });
   }
+  // A denture runs on through neighbouring teeth, so each of them has to know the next.
+  for (const [tooth, look] of all) if (look.marks.denture) { const arch = archOf(tooth), i = arch.indexOf(tooth), has = (other?: string) => !!other && !!all.get(other)?.marks.denture; look.denture = { before: has(arch[i - 1]), after: has(arch[i + 1]) }; }
   return all;
 }
 

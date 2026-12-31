@@ -12,6 +12,10 @@
   post, apicoectomy, denture, bracket, calculus, recession, mobility, furcation, erupting,
   unerupted, impacted, remnant, displaced, supernumerary, hypoplasia and discoloured, with
   grades, directions, stages and materials.
+- Draw laboratory work in a group of its own and in its own material: inlay, onlay, overlay,
+  table-top, vonlay, endocrown, crown over its stump, crown-retained and resin-bonded bridges
+  with joined units, implant, and removable dentures that run on from tooth to tooth. Marks
+  saved as `inlay-onlay` are still read and shown.
 - Mark treatment as existing, planned or in need of replacement.
 - Place a held symbol on tooth after tooth, or apply it to all selected teeth. Keep symbols
   beside the mouth on wide pages.

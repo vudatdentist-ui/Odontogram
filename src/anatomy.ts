@@ -33,9 +33,18 @@ export type Anatomy = {
   /** Where the four outer faces part. */
   seams: string;
   middle: { x: number; y: number };
+  /** Half the size of the biting face. */
+  table: { rx: number; ry: number };
   depth: number;
   fissures: string;
   cusps: Swell[];
+  /** From the top of each cusp towards the middle, and the pits where grooves meet. */
+  ridges: string;
+  pits: { x: number; y: number }[];
+  /** The crown's outline as a row of points, for work that ends part of the way down. */
+  contour: P[];
+  /** The outline seen from the biting side, in the same way. */
+  around: P[];
 };
 
 export const arches = {
@@ -102,7 +111,8 @@ function make(shape: ToothShape): Anatomy {
     roots: shape.roots.map(root), chamber: curve(shape.pulp.map(front), true), ...(shape.fork ? { fork: n(shape.fork * ROOT) } : {}),
     grooves: shape.grooves.map(line => curve(line.map(front))).join(""), swell: swells(shape.swell, p => [p[0] * X, p[1] * CROWN]),
     outline: curve(outline, true), ...parts(shape.top.table.map(above), outline, shape.top.table.length === 8),
-    depth: n(Math.max(...outline.map(p => Math.abs(p[1]))) * 2), fissures: shape.top.fissures.map(line => curve(line.map(above))).join(""), cusps: swells(shape.top.cusps, above),
+    depth: n(Math.max(...outline.map(p => Math.abs(p[1]))) * 2), fissures: shape.top.fissures.map(line => curve(line.map(above))).join(""), cusps: swells(shape.top.cusps, above), ridges: shape.top.table.length === 8 ? "" : shape.top.cusps.map(([x, y]) => { const [a, b] = [above([x * 1.02, y * 1.06]), above([x * .36, y * .34])]; return `M${n(a[0])} ${n(a[1])}Q${n((a[0] + b[0]) / 2 + (b[1] - a[1]) * .1)} ${n((a[1] + b[1]) / 2)} ${n(b[0])} ${n(b[1])}`; }).join(""),
+    pits: meetings(shape.top.fissures).map(p => { const at = above(p); return { x: n(at[0]), y: n(at[1]) }; }), around: steps(outline, 6), contour: steps(crown, 6).slice(0, (crown.length - 1) * 6),
   };
 }
 /** The same smooth line as a row of short steps, to cut faces from. */
@@ -114,8 +124,10 @@ function steps(points: P[], each = 7): P[] {
     return [on(0), on(1)];
   }));
 }
+/** Where a groove starts from another one lies a pit. */
+const meetings = (lines: P[][]): P[] => lines.length < 3 ? [] : [...new Map(lines.slice(1).map(line => line[0]!).filter(p => lines.filter(line => line.some(q => q[0] === p[0] && q[1] === p[1])).length > 1).map(p => [p.join(), p])).values()];
 /** The four outer faces lie between the rim of the biting face and the outline; they part at four corners. */
-function parts(rim: P[], outline: P[], isFront: boolean): Pick<Anatomy, "faces" | "seams" | "middle"> {
+function parts(rim: P[], outline: P[], isFront: boolean): Pick<Anatomy, "faces" | "seams" | "middle" | "table"> {
   const inside = steps(rim), outside = steps(outline), box = (list: P[], q: 0 | 1) => [Math.min(...list.map(p => p[q])), Math.max(...list.map(p => p[q]))] as const;
   const [[left, right], [high, low], [, far], [, deep]] = [box(inside, 0), box(inside, 1), box(outside, 0), box(outside, 1)], middle: P = [(left + right) / 2, (high + low) / 2];
   const corners = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([sx, sy]) => {
@@ -135,7 +147,7 @@ function parts(rim: P[], outline: P[], isFront: boolean): Pick<Anatomy, "faces" 
   const walk = (list: P[], a: number, b: number): P[] => { const out: P[] = []; for (let i = (a + 1) % list.length; i !== (b + 1) % list.length; i = (i + 1) % list.length) out.push(list[i]!); return out; };
   const draw = (list: P[]) => `M${list.map(p => `${n(p[0])} ${n(p[1])}`).join("L")}Z`;
   const face = (i: number) => { const [a, b] = [corners[i]!, corners[(i + 1) % 4]!]; return draw([a.end, ...walk(outside, a.hit, b.hit), b.end, ...[a.start, ...walk(inside, a.from, b.from)].reverse()]); };
-  return { faces: { B: face(0), M: face(1), L: face(2), D: face(3), top: curve(rim, true) }, seams: corners.map(({ start, end }) => `M${n(start[0])} ${n(start[1])}L${n(end[0])} ${n(end[1])}`).join(""), middle: { x: n(middle[0]), y: n(middle[1]) } };
+  return { faces: { B: face(0), M: face(1), L: face(2), D: face(3), top: curve(rim, true) }, seams: corners.map(({ start, end }) => `M${n(start[0])} ${n(start[1])}L${n(end[0])} ${n(end[1])}`).join(""), middle: { x: n(middle[0]), y: n(middle[1]) }, table: { rx: n((right - left) / 2), ry: n((low - high) / 2) } };
 }
 const cache = new Map<string, Anatomy>();
 export function anatomy(tooth: string): Anatomy {

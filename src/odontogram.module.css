@@ -1,8 +1,8 @@
 /* Paint by name. A page repaints the whole chart by setting --odontogram-ink, --odontogram-gum and so on around it. */
 .root, .assessment, .paint {
   --od-ink: var(--odontogram-ink, #24423b); --od-page: var(--odontogram-page, #dce6de); --od-paper: var(--odontogram-paper, #fdfefc); --od-tint: var(--odontogram-tint, #e8f0ea); --od-line: var(--odontogram-line, #c3d2c9); --od-focus: var(--odontogram-focus, #1f628f); --od-on-mouth: var(--odontogram-on-mouth, #dbe8e0); --od-mouth: var(--odontogram-mouth, #2f5148);
-  --od-enamel: var(--odontogram-enamel, #fffefb); --od-root: var(--odontogram-root, #f0dcb4); --od-root-back: var(--odontogram-root-back, #dfc79a); --od-root-shade: var(--odontogram-root-shade, #a8773c);
-  --od-edge: var(--odontogram-edge, #75654f); --od-shade: var(--odontogram-shade, #8d8467); --od-enamel-warm: var(--odontogram-enamel-warm, #f3e4c3); --od-enamel-cool: var(--odontogram-enamel-cool, #eaf0ee); --od-pulp: var(--odontogram-pulp, #e6a89b); --od-gum: var(--odontogram-gum, #ecc7be); --od-gum-line: var(--odontogram-gum-line, #d99e94); --od-bone: var(--odontogram-bone, #f3e0d2); --od-face-line: var(--odontogram-face-line, #9fb3aa); --od-fissure: var(--odontogram-fissure, #8a7454);
+  --od-enamel: var(--odontogram-enamel, #fffefb); --od-root: var(--odontogram-root, #f1e0bd); --od-root-back: var(--odontogram-root-back, #dcc69c); --od-root-shade: var(--odontogram-root-shade, #9c733f);
+  --od-edge: var(--odontogram-edge, #7d7059); --od-shade: var(--odontogram-shade, #8a8068); --od-enamel-warm: var(--odontogram-enamel-warm, #efdcb6); --od-enamel-body: var(--odontogram-enamel-body, #f8f3e8); --od-enamel-cool: var(--odontogram-enamel-cool, #dde6e8); --od-pulp: var(--odontogram-pulp, #e6a89b); --od-gum: var(--odontogram-gum, #ecc7be); --od-gum-line: var(--odontogram-gum-line, #d99e94); --od-bone: var(--odontogram-bone, #f3e0d2); --od-face-line: var(--odontogram-face-line, #9fb3aa); --od-fissure: var(--odontogram-fissure, #7d6644);
   --od-bad: var(--odontogram-bad, #b03a2a); --od-bad-soft: var(--odontogram-bad-soft, #f1c3b8); --od-dark: var(--odontogram-dark, #4b4540); --od-done: var(--odontogram-done, #2f74a5); --od-done-soft: var(--odontogram-done-soft, #bcd8ea); --od-plan: var(--odontogram-plan, #a8740e); --od-plan-soft: var(--odontogram-plan-soft, #f6e6b4);
   --od-steel: var(--odontogram-steel, #8fa1ab); --od-steel-soft: var(--odontogram-steel-soft, #cbd6db); --od-gold: var(--odontogram-gold, #dfc06a); --od-stone: var(--odontogram-stone, #dccf9f); --od-chart-width: var(--odontogram-chart-width, 1240px);
 }
@@ -113,8 +113,8 @@
 .inspectorActions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* One group at a time where there is no room for all four. */
 @container odontogram (max-width: 599.9px) or (min-width: 1140px) {
-  .tabs { display: grid; grid-template-columns: repeat(4, auto); border: 2px solid var(--od-ink); }
-  .tabs button { min-height: 36px; padding: 0 2px; border: 0; font-size: 13px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, auto); border: 2px solid var(--od-ink); }
+  .tabs button { min-height: 36px; padding: 0 2px; border: 0; font-size: 12.5px; white-space: nowrap; }
   .palette section:not([data-open]), .palette section h3 { display: none; }
   .palette section > header:not(:has(div)) { display: none; }
 }

@@ -39,7 +39,7 @@ with sync_playwright() as p:
     def symbol(name):
         # On a wide or narrow page one group of symbols is open at a time.
         button=page.locator(f'[data-marker="{name}"]')
-        for group in ("disease","gum","place","treatment"):
+        for group in ("disease","gum","place","treatment","prosthetic"):
             if button.is_visible(): break
             page.locator(f'[data-group="{group}"]').click()
         return button
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     click("Hỗn hợp")
     expect(page.locator("[data-fdi]")).to_have_count(52)
     click("Răng vĩnh viễn")
-    expect(page.locator("[data-marker]")).to_have_count(28)
+    expect(page.locator("[data-marker]")).to_have_count(32)
     capture("palette")
     # One press marks a face, a second press with the same symbol takes it off, another symbol replaces it.
     surface(16,"M").press("Enter")
@@ -131,12 +131,30 @@ with sync_playwright() as p:
     page.locator("[data-finding=crown] [name=status]").select_option("planned")
     page.locator("[data-finding=crown] [name=material]").select_option("ceramic")
     none()
-    for n,code in [(14,"sound"),(15,"sealant"),(16,"wear"),(17,"inlayOnlay"),(23,"veneer"),(24,"existing")]:
+    for n,code in [(14,"sound"),(15,"sealant"),(16,"wear"),(23,"veneer"),(24,"existing")]:
         brush(code)
         if code=="existing":
             page.locator("[name=material]").first.select_option("composite")
         surface(n,"B").press("Enter")
         none()
+    # A tooth carries one of inlay, onlay, overlay, endocrown and crown at a time; front teeth take none but the crown.
+    tooth(17).click()
+    mark("inlay")
+    page.locator("[data-finding=inlay] [name=faces]").select_option("DO")
+    mark("onlay")
+    expect(page.locator("[data-finding=inlay]")).to_have_count(0)
+    page.locator("[data-finding=onlay] [name=cusps]").select_option("lingual")
+    mark("overlay")
+    page.locator("[data-finding=overlay] [name=form]").select_option("vonlay")
+    expect(page.locator("[data-finding=onlay]")).to_have_count(0)
+    mark("endocrown")
+    expect(page.locator("[data-finding=overlay]")).to_have_count(0)
+    page.locator("[data-finding=endocrown] [name=material]").select_option("zirconia")
+    none()
+    tooth(21).click()
+    expect(symbol("endocrown")).to_be_disabled()
+    expect(symbol("crown")).to_be_enabled()
+    none()
     click("Nha chu")
     picker=page.locator("[name=perioTooth]")
     assert not picker.locator("option[value='36'],option[value='47']").count()
