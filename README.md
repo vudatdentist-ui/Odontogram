@@ -5,9 +5,12 @@ Odontogram FDI 5 mặt mã nguồn mở, dùng được như một React compone
 
 ## Tính năng
 
-- 32 răng vĩnh viễn và 20 răng sữa, mỗi loại răng một hình vẽ riêng đúng giải
-  phẫu: 26 dáng thân răng, răng hàm trên ba chân, răng 14/24 hai chân, răng sữa
-  chân dạng. Lợi và xương liền dải theo cung hàm.
+- 32 răng vĩnh viễn và 20 răng sữa, 26 dáng răng vẽ riêng theo kích thước trung
+  bình của từng răng (`src/tooth-shapes.ts`, tính bằng milimét): răng hàm trên ba
+  chân, răng 14/24 hai chân, răng sữa chân dạng, mặt nhai có múi, rãnh và gờ chéo.
+  Đây là hình giản lược để ghi chép, không phải hình giải phẫu chính xác.
+- Răng lành chỉ hiện mặt ngoài; buồng tủy và ống tủy hiện khi có bệnh tủy hoặc
+  điều trị tủy.
 - Không dùng ảnh. Toàn bộ là SVG vẽ bằng mã, đổi màu bằng biến CSS.
 - Năm mặt răng M, D, B, L, O/I trên hình mặt nhai thật; dấu hiện cả ở mặt nhai
   lẫn mặt ngoài. Bấm lại cùng ký hiệu để bỏ.

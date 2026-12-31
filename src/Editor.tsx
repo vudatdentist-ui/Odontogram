@@ -1,13 +1,15 @@
 import { ClipboardList, Redo2, Trash2, Undo2, X } from "lucide-react";
-import { useMemo, useRef, useState, type FocusEvent, type ReactNode } from "react";
-import { allTeeth, anatomy, arches, isPrimary, isTooth, view } from "./anatomy";
+import { useId, useMemo, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { allTeeth, anatomy, arches, isPrimary, isTooth, isUpper, view } from "./anatomy";
 import { Assessment, assessmentCount, assessmentSummary } from "./Assessment";
 import { bridge as bridgeFinding, brushes, faceById, facesGone, findingById, findings, groups, isTreatment, isWork, say, toothName, type Choice, type Finding } from "./catalog";
 import { add, bridgeEntry, conceptOf, describe, describeTooth, faceEntry, faceId, faceName, looks, markEntry, markId, nothing, readChart, regionName, remove, span, touching, type Look, type Mark } from "./chart";
 import type { GeneralAssessmentScope, OdontogramData, OdontogramDataInput, OdontogramDentition, OdontogramEntry as Entry, OdontogramRegion, OdontogramSurface } from "./data-model";
 import { displayNumber, notations, type Notation } from "./notation";
 import { Perio } from "./Perio";
-import { FaceMap, facePaint, isFlat, ToothArt } from "./ToothArt";
+import { FaceMap } from "./FaceMap";
+import { facePaint } from "./paint";
+import { isFlat, ToothArt } from "./ToothArt";
 import styles from "./odontogram.module.css";
 
 export type EditorProps = {
@@ -201,7 +203,9 @@ export function Editor({
             <button type="button" className={styles.iconButton} aria-label={t("Bỏ chọn tất cả", "Clear selection")} title={t("Bỏ chọn tất cả", "Clear selection")} onClick={() => select([])}><X size={18} /></button>
           </header>
           {single ? <div className={styles.focusTooth}>
+            <div className={styles.focusBed}><Ridge upper={isUpper(single)} flat={isFlat(all.get(single))} />
             <ToothArt tooth={single} look={all.get(single)} region={region} onRegion={where => setRegion(region === where ? null : where)} regionLabel={where => `${regionName(where, english)} ${label(single)}`} />
+            <Ridge upper={isUpper(single)} flat={isFlat(all.get(single))} /></div>
             <FaceMap tooth={single} look={all.get(single)} letters disabled={readOnly} label={faceLabel(single)} onFace={surface => paint(single, surface)} onClear={surface => write(remove(entries, faceId(single, surface)))} />
           </div> : <div className={styles.chips}>{selected.map(tooth => <button type="button" key={tooth} aria-label={`${t("Bỏ chọn răng", "Deselect tooth")} ${label(tooth)}`} onClick={() => press(tooth)}>{label(tooth)}</button>)}</div>}
           <Found entries={entries} selected={selected} english={english} readOnly={readOnly} choose={choose} change={change} drop={rows => write(remove(entries, ...rows.map(entry => entry.id)))} openPerio={() => setPerio(true)} />
@@ -230,9 +234,10 @@ const entriesWatched = (entries: readonly Entry[], tooth: string) => touching(en
 
 /** Gum and bone run on to the edge of the page. */
 function Ridge({ upper, flat }: { upper: boolean; flat: boolean }) {
-  const gum = flat ? 1 : 9, bone = flat ? -8 : -2.5;
+  const gum = flat ? 1 : 9, fade = useId();
   return <svg className={styles.ridge} viewBox={`0 ${upper ? -view.rootRoom : -view.crownRoom} 10 ${view.rootRoom + view.crownRoom}`} preserveAspectRatio="none" aria-hidden="true"><g transform={upper ? undefined : "scale(1 -1)"}>
-    <rect y={-view.rootRoom} width="10" height={view.rootRoom + gum} fill="var(--od-gum)" /><rect y={-view.rootRoom} width="10" height={view.rootRoom + bone} fill="var(--od-bone)" /><rect y={gum - .8} width="10" height="1.6" fill="var(--od-gum-line)" />
+    <linearGradient id={fade} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-16.5" y2="-2.5"><stop offset="0" stopColor="var(--od-bone)" /><stop offset="1" stopColor="var(--od-gum)" /></linearGradient>
+    <rect y={-view.rootRoom} width="10" height={view.rootRoom + gum} fill={`url(#${fade})`} /><rect y={gum - .6} width="10" height="1.2" fill="var(--od-gum-line)" />
   </g></svg>;
 }
 

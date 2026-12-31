@@ -2,8 +2,10 @@
 
 ## 1.0.0
 
-- Draw every kind of tooth on its own: 26 crowns, true root counts, milk teeth, real
-  biting faces, with gum and bone running along the arch. Nothing is loaded; the asset
+- Draw every kind of tooth on its own from average measurements in millimetres: 26 crowns
+  with cusps, grooves and shading, true root counts, milk teeth and real biting faces, with
+  gum and bone running along the arch. A sound tooth shows its outside; the nerve appears
+  when something happens to it. Nothing is loaded; the asset
   folder, its generator and `codexdentist-odontogram-assets` are gone. `assetBaseUrl` is
   accepted and ignored.
 - Redraw all symbols in one language and place them where they belong on the tooth. Add

@@ -83,3 +83,16 @@ test("a chart can be read out in both languages", () => {
   assert.deepEqual(describeTooth(chart, "16"), ["Sâu răng · Mặt nhai · 5 · Lỗ sâu thấy ngà", "Mão răng · Toàn sứ · cần làm", "Sâu thân, chân răng · Chân răng", "Cầu răng · 16–15 · cần thay"]);
   assert.deepEqual(describeTooth(chart, "15", true), ["Bridge · 16–15 · needs replacing"]);
 });
+
+test("each of the five faces has its own closed place on every tooth, wide enough to press", () => {
+  for (const tooth of allTeeth) {
+    const paths = [...markup(tooth, []).matchAll(/<path d="([^"]+)" class="od-face" data-surface="\d\d-(\w)"/g)];
+    assert.equal(paths.length, 5, tooth);
+    for (const [, d, face] of paths) {
+      // Curves end in their last pair of numbers, so the corner points are enough to measure by.
+      const points = d.replace(/C[^C]*?(-?[\d.]+) (-?[\d.]+)(?=[CZ])/g, "L$1 $2").match(/-?[\d.]+ -?[\d.]+/g).map(pair => pair.split(" ").map(Number));
+      const area = Math.abs(points.reduce((sum, [x, y], i) => { const [u, v] = points[(i + 1) % points.length]; return sum + x * v - u * y; }, 0)) / 2;
+      assert.ok(area > 9, `${tooth} ${face}: ${area.toFixed(1)}`);
+    }
+  }
+});

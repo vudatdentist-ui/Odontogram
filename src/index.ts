@@ -28,7 +28,8 @@ export {
 } from "./StagedOdontogram";
 export { PeriodontalReport, measurement, sites } from "./Perio";
 export { describe, describeTooth, emptyChart, readChart } from "./chart";
-export { FaceMap, ToothArt } from "./ToothArt";
+export { FaceMap } from "./FaceMap";
+export { ToothArt } from "./ToothArt";
 export { allTeeth } from "./anatomy";
 export { brushes, findings } from "./catalog";
 export { add, bridgeEntry, faceEntry, looks, markEntry, remove, span } from "./chart";
