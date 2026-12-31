@@ -1,5 +1,5 @@
 /* Paint by name. A page repaints the whole chart by setting --odontogram-ink, --odontogram-gum and so on around it. */
-.root, .assessment {
+.root, .assessment, .paint {
   --od-ink: var(--odontogram-ink, #24423b); --od-page: var(--odontogram-page, #dce6de); --od-paper: var(--odontogram-paper, #fdfefc); --od-tint: var(--odontogram-tint, #e8f0ea); --od-line: var(--odontogram-line, #c3d2c9); --od-focus: var(--odontogram-focus, #1f628f); --od-on-mouth: var(--odontogram-on-mouth, #dbe8e0); --od-mouth: var(--odontogram-mouth, #2f5148);
   --od-enamel: var(--odontogram-enamel, #fffefb); --od-root: var(--odontogram-root, #f1e7cf); --od-root-back: var(--odontogram-root-back, #ddd0b2); --od-pulp: var(--odontogram-pulp, #e6a89b); --od-gum: var(--odontogram-gum, #ecc7be); --od-gum-line: var(--odontogram-gum-line, #d99e94); --od-bone: var(--odontogram-bone, #f3e0d2); --od-face-line: var(--odontogram-face-line, #9fb3aa); --od-fissure: var(--odontogram-fissure, #b9c8c0);
   --od-bad: var(--odontogram-bad, #b03a2a); --od-bad-soft: var(--odontogram-bad-soft, #f1c3b8); --od-dark: var(--odontogram-dark, #4b4540); --od-done: var(--odontogram-done, #2f74a5); --od-done-soft: var(--odontogram-done-soft, #bcd8ea); --od-plan: var(--odontogram-plan, #a8740e); --od-plan-soft: var(--odontogram-plan-soft, #f6e6b4);
@@ -8,13 +8,13 @@
 :where(.root, .assessment) { font-size: 14px; line-height: 1.4; color: var(--od-ink); font-variant-numeric: tabular-nums; }
 .root *, .assessment, .assessment * { box-sizing: border-box; }
 .root { container: odontogram / inline-size; min-width: 0; }
-:where(.root, .assessment) :where(button, select, textarea) { min-height: 38px; padding: 4px 12px; border: 2px solid var(--od-ink); border-radius: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-:where(.root, .assessment) :where(select) { max-width: 100%; padding-right: 6px; background: var(--od-paper); font-weight: 500; }
-:where(.root, .assessment) :where(button) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-:where(.root, .assessment) :where(button:hover:not(:disabled)) { background: color-mix(in srgb, var(--od-ink) 10%, transparent); }
-:where(.root, .assessment) :where(button[aria-pressed="true"]) { background: var(--od-ink); color: var(--od-paper); }
-:where(.root, .assessment) :where(button:disabled) { cursor: default; opacity: .5; }
-:where(.root, .assessment) :where(button, select, textarea, [role="button"]):focus-visible { outline: 3px solid var(--od-focus); outline-offset: 2px; }
+:is(.root, .assessment) :where(button, select, textarea) { min-height: 38px; padding: 4px 12px; border: 2px solid var(--od-ink); border-radius: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+:is(.root, .assessment) :where(select) { max-width: 100%; padding-right: 6px; background: var(--od-paper); font-weight: 500; }
+:is(.root, .assessment) :where(button) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+:is(.root, .assessment) :where(button:hover:not(:disabled)) { background: color-mix(in srgb, var(--od-ink) 10%, transparent); }
+:is(.root, .assessment) :where(button[aria-pressed="true"]) { background: var(--od-ink); color: var(--od-paper); }
+:is(.root, .assessment) :where(button:disabled) { cursor: default; opacity: .5; }
+:is(.root, .assessment) :where(button, select, textarea, [role="button"]):focus-visible { outline: 3px solid var(--od-focus); outline-offset: 2px; }
 .root :where(h3, p, ul, fieldset), .assessment :where(h2, fieldset) { margin: 0; padding: 0; border: 0; list-style: none; }
 
 .toolbar, .brushes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; }
@@ -37,8 +37,8 @@
 .chartPanel { overflow-x: auto; }
 .jaws { container-type: inline-size; min-width: 860px; background: linear-gradient(var(--od-page) 34px, var(--od-mouth) 0 calc(100% - 34px), var(--od-page) 0); }
 .jaws[data-dentition="primary"] { min-width: 560px; }
-.jaws > * { --od-unit: calc(min(100cqw - 24px, var(--od-chart-width)) / 568); }
-.jaws[data-dentition="primary"] > * { --od-unit: calc(min(100cqw - 24px, var(--od-chart-width) * .8) / 356); }
+.jaws > * { --od-unit: calc(min(100cqw - 40px, var(--od-chart-width)) / 568); }
+.jaws[data-dentition="primary"] > * { --od-unit: calc(min(100cqw - 40px, var(--od-chart-width) * .8) / 356); }
 .arch { display: grid; align-items: stretch; background: var(--od-mouth); }
 .ridge { display: block; width: calc(100% + 1px); height: calc(var(--od-unit) * 99); }
 .lowerArch > .ridge { align-self: end; }
@@ -47,28 +47,31 @@
 .toothCell { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .lowerArch .toothCell { flex-direction: column-reverse; }
 .toothIllustration, .surfaceMap { display: block; width: 100%; }
-.toothIllustration svg { display: block; width: 100%; }
+/* Gum and bone reach a hair past their own tooth, so no seam shows between neighbours at any zoom. */
+.toothIllustration svg { display: block; width: 100%; overflow: visible; }
 .toothCell :global(.od-zone), .toothCell :global(.od-face[role="button"]), .focusTooth :global(.od-zone), .focusTooth :global(.od-face[role="button"]) { cursor: pointer; outline: 0; }
 .root :global(.od-zone):hover { fill: color-mix(in srgb, var(--od-ink) 7%, transparent); }
 .root :global(.od-zone)[data-selected] { fill: color-mix(in srgb, var(--od-focus) 12%, transparent); stroke: var(--od-focus); stroke-width: 1.6; stroke-dasharray: 4 3; }
 .root :global(.od-face[role="button"]):is(:hover, :focus-visible) { stroke: var(--od-focus); stroke-width: 2.4; }
 .chartPanel[data-held] { cursor: copy; }
-.root .toothNumber { position: relative; align-self: center; min-width: 30px; min-height: 26px; margin: 2px 0; padding: 0 4px; border: 0; color: var(--od-on-mouth); font-size: 15px; white-space: nowrap; }
+.root .toothNumber { position: relative; scroll-margin-inline: 20px; align-self: center; min-width: 30px; min-height: 26px; margin: 2px 0; padding: 0 4px; border: 0; color: var(--od-on-mouth); font-size: 15px; white-space: nowrap; }
 .root .toothNumber:is(:hover, [aria-pressed="true"]) { background: var(--od-paper); color: var(--od-ink); }
 .toothNumber i { position: absolute; top: 2px; right: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--od-plan-soft); box-shadow: 0 0 0 1.5px var(--od-plan); }
 .toothSelected::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--od-focus); background: color-mix(in srgb, var(--od-focus) 7%, transparent); pointer-events: none; }
 .beforeMidline::before { content: ""; position: absolute; z-index: 1; top: 0; right: -.5px; bottom: 0; border-right: 1px solid color-mix(in srgb, var(--od-on-mouth) 45%, transparent); pointer-events: none; }
-.occlusalPlane { display: flex; align-items: center; gap: 14px; padding: 4px max(12px, calc(50% - var(--od-chart-width) / 2)); background: var(--od-mouth); color: var(--od-on-mouth); font-size: 13px; }
+.occlusalPlane { display: flex; align-items: center; gap: 14px; padding: 4px max(20px, calc(50% - var(--od-chart-width) / 2)); background: var(--od-mouth); color: var(--od-on-mouth); font-size: 13px; }
 .occlusalPlane::before, .occlusalPlane::after { content: ""; flex: 1; border-top: 1px solid color-mix(in srgb, var(--od-on-mouth) 35%, transparent); }
-.archLabel { display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 max(12px, calc(50cqw - var(--od-chart-width) / 2)); background: var(--od-page); font-size: 13px; }
+.archLabel { display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 max(20px, calc(50cqw - var(--od-chart-width) / 2)); background: var(--od-page); font-size: 13px; }
 .archLabel[data-jaw="lower"] span { visibility: hidden; }
-.archLabel button { min-height: 30px; padding: 0 10px; border: 0; }
+.archLabel button { gap: 4px; min-height: 30px; padding: 0 10px; border: 0; }
 .archLabel button strong { font-weight: 500; }
 .archLabel button strong:not(:empty)::before { content: "· "; }
 .chartFooter { margin-top: 14px; }
 
 /* What is on the selected teeth, beside everything that can be put on them. */
-.inspector { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 36px; margin-top: 18px; padding: 18px 20px; border: 8px solid var(--od-ink); background: var(--od-paper); }
+.inspector { margin-top: 18px; padding: 18px 20px; border: 8px solid var(--od-ink); background: var(--od-paper); }
+.inspector > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 36px; }
+.hint { grid-column: 1 / -1; }
 .inspector :where(h3) { font-size: 16px; font-weight: 600; }
 .focus > header, .palette section > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
 .focus h3 { display: flex; align-items: baseline; gap: 10px; font-size: 22px; }
@@ -108,13 +111,14 @@
   .palette section > header:not(:has(div)) { display: none; }
 }
 @container odontogram (min-width: 760px) and (max-width: 1139.9px) {
-  .inspector:has(.focus) { grid-template-columns: minmax(270px, 330px) minmax(0, 1fr); }
+  .inspector > div:has(.focus) { grid-template-columns: minmax(270px, 330px) minmax(0, 1fr); }
   .inspectorActions { grid-column: 1 / -1; }
 }
 /* With room beside the mouth, everything stays in one view: teeth on the left, symbols on the right. */
 @container odontogram (min-width: 1140px) {
-  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 352px; align-items: start; }
-  .inspector { position: sticky; top: 0; align-content: start; gap: 14px; max-height: 100dvh; margin-top: 34px; padding: 12px 14px 16px; border-width: 0 0 0 8px; overflow-y: auto; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 352px; }
+  .inspector { margin: 34px 0; padding: 0; border-width: 0 0 0 8px; }
+  .inspector > div { position: sticky; top: 0; gap: 14px; max-height: 100dvh; padding: 12px 14px 16px; overflow-y: auto; }
   .board { min-width: 0; }
   .symbols { grid-template-columns: 1fr 1fr; gap: 2px; }
   .root .symbol { font-size: 13px; }

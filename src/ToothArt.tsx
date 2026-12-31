@@ -3,6 +3,10 @@ import { anatomy, isFront, isRight, isUpper, view, type Anatomy } from "./anatom
 import { facesGone } from "./catalog";
 import { nothing, type Look, type Mark } from "./chart";
 import type { OdontogramRegion, OdontogramSurface } from "./data-model";
+import styles from "./odontogram.module.css";
+
+/** One tooth may stand on a page without the chart, so each drawing brings its own paint. */
+const dressed = (className?: string) => className ? `${styles.paint} ${className}` : styles.paint;
 
 /** Paint is named, never fixed here: the page that shows the chart decides what each name looks like. */
 const c = {
@@ -57,9 +61,10 @@ export function ToothArt({ tooth, look = nothing, className, bed = true, part, o
   const fronts = a.roots.filter(root => !root.behind), tips = fronts.map(root => root.tip);
 
   const papilla = flat ? 1 : 9, margin = flat ? 1.5 : -1.5 - recede, crest = flat ? -8 : -7 - loss, crestSide = flat ? -8 : -2.5 - loss * .92;
-  const hill = (side: number, middle: number, w: number) => `M${-half - .4} ${top}V${side}${flat ? `Q0 ${middle + 3} ${half + .4} ${side}` : `C${-half + 5} ${side} ${-w - .5} ${side - 3} ${-w + .6} ${middle + 2.6}Q${-w * .66} ${middle - 1.5} 0 ${middle - 1.5}Q${w * .66} ${middle - 1.5} ${w - .6} ${middle + 2.6}C${w + .5} ${side - 3} ${half - 5} ${side} ${half + .4} ${side}`}V${top}Z`;
-  const line = (d: string, props: object) => <path d={d.replace(/^M\S+ \S+V/, `M${-half - .4} `).replace(/V\S+Z$/, "")} fill="none" {...props} />;
-  const gum = hill(papilla, margin, a.neck), bone = hill(crestSide, crest, a.neck + 1);
+  const hill = (side: number, middle: number, w: number, reach: number) => `M${-half - reach} ${top}V${side}${flat ? `Q0 ${middle + 3} ${half + reach} ${side}` : `C${-half + 5} ${side} ${-w - .5} ${side - 3} ${-w + .6} ${middle + 2.6}Q${-w * .66} ${middle - 1.5} 0 ${middle - 1.5}Q${w * .66} ${middle - 1.5} ${w - .6} ${middle + 2.6}C${w + .5} ${side - 3} ${half - 5} ${side} ${half + reach} ${side}`}V${top}Z`;
+  const line = (d: string, props: object) => <path d={d.replace(/^M\S+ \S+V/, `M${-half - 1} `).replace(/V\S+Z$/, "")} fill="none" {...props} />;
+  // Bone reaches further than the gum behind it, or the gum would shine through as a thin line between teeth.
+  const gum = hill(papilla, margin, a.neck, 1), bone = hill(crestSide, crest, a.neck + 1, 1.8);
 
   const canals = (fill: string, stroke = "none", from = -L - 9, dash?: string) => <g clipPath={`url(#${uid}c)`} fill={fill} stroke={stroke} strokeWidth="1.3" strokeDasharray={dash}>
     <clipPath id={`${uid}c`}><rect x={-half - 8} y={from} width={a.width + 16} height={-from + 60} /></clipPath>
@@ -111,7 +116,7 @@ export function ToothArt({ tooth, look = nothing, className, bed = true, part, o
   const zone = (where: OdontogramRegion, y: number, height: number) => <rect key={where} className="od-zone" x={-half} y={y} width={a.width} height={height} fill="transparent" data-selected={region === where || undefined}
     role="button" tabIndex={-1} aria-label={regionLabel?.(where)} aria-pressed={region === where} onClick={() => onRegion?.(where)} />;
 
-  return <svg className={className} viewBox={part ? `${-half} ${part[0]} ${a.width} ${part[1]}` : `${-half} ${up ? top : -view.crownRoom} ${a.width} ${view.rootRoom + view.crownRoom}`} aria-hidden={onRegion ? undefined : true}>
+  return <svg className={dressed(className)} viewBox={part ? `${-half} ${part[0]} ${a.width} ${part[1]}` : `${-half} ${up ? top : -view.crownRoom} ${a.width} ${view.rootRoom + view.crownRoom}`} aria-hidden={onRegion ? undefined : true}>
     <g transform={`scale(${flipX} ${flipY})`}>
       <clipPath id={`${uid}k`}><path d={a.crown} /></clipPath>
       <clipPath id={`${uid}n`}><rect x={-half} y={-6} width={a.width} height={10.5} /></clipPath>
@@ -219,7 +224,7 @@ export function FaceMap({ tooth, look = nothing, className, letters, disabled, l
     const label_ = label?.(surface, mark);
     return <path key={surface} d={path} className="od-face" data-surface={`${tooth}-${surface}`} data-mark={mark?.id} fill={mark?.id === "sealant" ? "#ffffff" : paint?.fill ?? "#ffffff"} stroke="var(--od-face-line)" strokeWidth=".9" strokeLinejoin="round" aria-label={label_} {...press}>{label_ && <title>{label_}</title>}</path>;
   };
-  return <svg className={className} viewBox={`${-x} ${-y} ${a.width} ${view.table}`} data-off={off || undefined} role="group">
+  return <svg className={dressed(className)} viewBox={`${-x} ${-y} ${a.width} ${view.table}`} data-off={off || undefined} role="group">
     <g transform={`scale(${flipX} ${flipY})`} opacity={blank && !crown ? .28 : 1}>
       <clipPath id={`${uid}o`}><path d={a.outline} /></clipPath>
       <g clipPath={`url(#${uid}o)`}>{(["B", "L", "M", "D"] as const).map(surface => face(surface, wedge[surface]!))}{face(middle, centre)}</g>

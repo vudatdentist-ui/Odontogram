@@ -1,5 +1,5 @@
 import { ClipboardList, Redo2, Trash2, Undo2, X } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { allTeeth, anatomy, arches, isPrimary, isTooth, view } from "./anatomy";
 import { Assessment, assessmentCount, assessmentSummary } from "./Assessment";
 import { bridge as bridgeFinding, brushes, faceById, facesGone, findingById, findings, groups, isTreatment, isWork, say, toothName, type Choice, type Finding } from "./catalog";
@@ -136,7 +136,7 @@ export function Editor({
         const look = all.get(tooth) ?? nothing, on = selected.includes(tooth), words = describeTooth(entries, tooth, english);
         return <div key={tooth} className={`${styles.toothCell} ${on ? styles.toothSelected : ""} ${i === teeth.length / 2 - 1 ? styles.beforeMidline : ""}`} title={words.length ? `${label(tooth)}: ${words.join("; ")}` : undefined}>
           <div className={styles.toothIllustration}><ToothArt tooth={tooth} look={look} bed={!bare} region={single === tooth ? region : null} onRegion={where => press(tooth, where)} regionLabel={where => `${regionName(where, english)} ${label(tooth)}`} /></div>
-          <button type="button" className={styles.toothNumber} data-fdi={tooth} aria-pressed={on} aria-label={`${t("Chọn răng", "Select tooth")} ${label(tooth)}`} onClick={() => press(tooth)}>{label(tooth)}{words.length > 0 && entriesWatched(entries, tooth) && <i aria-hidden="true" />}</button>
+          <button type="button" className={styles.toothNumber} data-fdi={tooth} onFocus={reveal} aria-pressed={on} aria-label={`${t("Chọn răng", "Select tooth")} ${label(tooth)}`} onClick={() => press(tooth)}>{label(tooth)}{words.length > 0 && entriesWatched(entries, tooth) && <i aria-hidden="true" />}</button>
           <FaceMap className={styles.surfaceMap} tooth={tooth} look={look} disabled={readOnly} label={faceLabel(tooth)} onFace={surface => paint(tooth, surface)} onClear={surface => write(remove(entries, faceId(tooth, surface)))} />
         </div>;
       })}
@@ -193,7 +193,8 @@ export function Editor({
       {chartFooter && <div className={styles.chartFooter}>{chartFooter}</div>}
       </div>
 
-      <aside className={styles.inspector} aria-label={t("Răng đang chọn và ký hiệu", "Selected teeth and symbols")}>
+      <aside className={styles.inspector} aria-label={t("Răng đang chọn và ký hiệu", "Selected teeth and symbols")}><div>
+        {!readOnly && !selected.length && !held && <p className={styles.hint}>{t("Bấm vào răng để ghi nhận, hoặc chọn một ký hiệu rồi bấm từng răng.", "Press a tooth to record findings, or take a symbol and press each tooth.")}</p>}
         {selected.length > 0 && <div className={styles.focus}>
           <header>
             <h3>{single ? <>{notation} {label(single)}<small>{toothName(single, english)}</small></> : t(`${selected.length} răng`, `${selected.length} teeth`)}</h3>
@@ -217,11 +218,13 @@ export function Editor({
           </section>)}
         </div>}
         {actions?.(chart, dentition)}
-      </aside></div>
+      </div></aside></div>
     </>}
   </div>;
 }
 
+/** Browsers leave a control that is already half in view where it is; a tooth in hand should be seen whole. */
+const reveal = (event: FocusEvent<HTMLElement>) => event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
 const omit = (attributes: Record<string, string>) => Object.fromEntries(Object.entries(attributes).filter(([, value]) => value));
 const entriesWatched = (entries: readonly Entry[], tooth: string) => touching(entries, [tooth]).some(entry => entry.attributes?.followUp === "monitor");
 
