@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { Clipboard, Download } from "lucide-react";
-import { Odontogram as Editor, anatomyNames, surfaceNames, clinicalMarkerOptions, conditionOptions, type OdontogramProps as EditorProps } from "./Editor";
+import { faceById, findingById } from "./catalog";
+import { conceptOf } from "./chart";
+import { Editor, type EditorProps } from "./Editor";
 import type { OdontogramData, OdontogramDentition } from "./data-model";
 import styles from "./odontogram.module.css";
 
@@ -11,6 +13,8 @@ export type OdontogramProps = Omit<EditorProps,"actions"> & {
   brandHref?:string;
   logoUrl?:string;
   allowExport?:boolean;
+  /** @deprecated The teeth are drawn, not loaded; kept so that older pages still build. */
+  assetBaseUrl?:string;
 };
 
 // Retain the original flat export views for existing consumers. The v2 entries
@@ -18,21 +22,21 @@ export type OdontogramProps = Omit<EditorProps,"actions"> & {
 export function exportDocument(doc:OdontogramData,dentition:OdontogramDentition|"mixed") {
   const view=doc.entries.filter(e=>dentition==="mixed" || e.target.dentition===dentition);
   const targets=view.map(e=>({tooth:e.target.teeth[0],dentition:e.target.dentition,entry:e}));
+  const faceNames={M:"Mesial",D:"Distal",B:"Buccal",L:"Lingual / Palatal",O:"Occlusal",I:"Incisal"} as const;
+  const partNames={crown:"Thân răng",root:"Chân răng"} as const;
+  const of=(type:string)=>targets.filter(t=>conceptOf(t.entry).type===type);
   return {
     ...doc,notation:"FDI",dentition,
-    surfaces:targets.filter(t=>t.entry.target.scope==="surface").map(({tooth,dentition,entry:e})=>({
-      tooth,dentition,surface:e.target.surface,surfaceName:e.target.surface && surfaceNames[e.target.surface],
-      conditionName:conditionOptions.find(c=>c.id===e.attributes?.conditionId)?.label,
-      condition:e.attributes?.conditionId,...e.attributes,
+    surfaces:of("face").map(({tooth,dentition,entry:e})=>({
+      tooth,dentition,surface:e.target.surface,surfaceName:e.target.surface && faceNames[e.target.surface],
+      conditionName:faceById(e.attributes?.conditionId)?.label[0],condition:e.attributes?.conditionId,...e.attributes,
     })),
-    anatomy:targets.filter(t=>t.entry.target.region && t.entry.attributes?.conditionId).map(({tooth,dentition,entry:e})=>({
-      tooth,dentition,zone:e.target.region,zoneName:e.target.region && anatomyNames[e.target.region],
-      conditionName:conditionOptions.find(c=>c.id===e.attributes?.conditionId)?.label,
-      condition:e.attributes?.conditionId,
+    anatomy:of("region").map(({tooth,dentition,entry:e})=>({
+      tooth,dentition,zone:e.target.region,zoneName:e.target.region && partNames[e.target.region],
+      conditionName:faceById(e.attributes?.conditionId)?.label[0],condition:e.attributes?.conditionId,
     })),
-    markers:targets.filter(t=>t.entry.attributes?.markerId).map(({tooth,dentition,entry:e})=>({
-      tooth,dentition,marker:e.attributes?.markerId,markerName:clinicalMarkerOptions.find(m=>m.id===e.attributes?.markerId)?.label,
-      target:e.target.region ?? "tooth",
+    markers:of("mark").map(({tooth,dentition,entry:e})=>({
+      tooth,dentition,marker:conceptOf(e).id,markerName:findingById(conceptOf(e).id)?.label[0],target:e.target.region ?? "tooth",status:e.status,
     })),
     bridges:view.filter(e=>e.conceptId==="bridge").map(e=>({id:e.id.replace(/^bridge:/,""),dentition:e.target.dentition,teeth:e.target.teeth})),
   };
@@ -60,7 +64,7 @@ function Export({doc,dentition,en}:{doc:OdontogramData;dentition:OdontogramDenti
 }
 
 export function Odontogram({embedded=false,brandHref="https://codexdentist.com",logoUrl="/icons/codexmed-icon.svg",
-  allowExport=true,hideResetAction=false,...props}:OdontogramProps) {
+  allowExport=!embedded,hideResetAction=false,assetBaseUrl:_unused,...props}:OdontogramProps) {
   return <div className={embedded?undefined:styles.standalone}>
     {!embedded && <header className={styles.header}>
       <a className={styles.brand} href={brandHref}><img src={logoUrl} alt=""/>Codexdentist</a>

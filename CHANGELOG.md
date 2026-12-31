@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.0
+
+- Draw every kind of tooth on its own: 26 crowns, true root counts, milk teeth, real
+  biting faces, with gum and bone running along the arch. Nothing is loaded; the asset
+  folder, its generator and `codexdentist-odontogram-assets` are gone. `assetBaseUrl` is
+  accepted and ignored.
+- Redraw all symbols in one language and place them where they belong on the tooth. Add
+  post, apicoectomy, denture, bracket, calculus, recession, mobility, furcation, erupting,
+  unerupted, impacted, remnant, displaced, supernumerary, hypoplasia and discoloured, with
+  grades, directions, stages and materials.
+- Mark treatment as existing, planned or in need of replacement.
+- Place a held symbol on tooth after tooth, or apply it to all selected teeth. Keep symbols
+  beside the mouth on wide pages.
+- Keep one list of entries as the only state. Reading a chart changes nothing in it and
+  never calls `onChange`.
+- Store mobility and furcation as marks of the tooth, shown on the chart and in the
+  periodontal view. Zero stays with the measurements.
+- Theme with `--odontogram-*` variables. Export `ToothArt`, `FaceMap`, `describeTooth` and
+  the catalogue.
+
 ## 0.12.0
 
 - Consolidate tooth and surface symbols below the chart. Review a single surface before applying an edit or select a tool for repeated marking.

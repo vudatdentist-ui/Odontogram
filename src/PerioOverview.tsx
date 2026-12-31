@@ -1,4 +1,4 @@
-import { displayNumber, type Notation } from "./clinical";
+import { displayNumber, type Notation } from "./notation";
 import type { OdontogramEntry as Entry } from "./data-model";
 import styles from "./odontogram.module.css";
 
@@ -11,7 +11,7 @@ export const arches = [
 const jaws = [[arches[0],arches[1]],[arches[3],arches[2]]] as const;
 export const toothOrder = jaws.flat(2);
 const flagCodes=["bop","plaque","pus"] as const;
-const flagColors=["#af2541","#76550d","#683dae"];
+const flagColors=["var(--od-bad)","var(--od-plan)","#683dae"];
 const shapes=["●","■","▲"];
 type Attrs=NonNullable<Entry["attributes"]>;
 
@@ -42,22 +42,22 @@ type Point=ReturnType<typeof sample>;
 function Plot({points,attrs,low,high}:{points:Point[];attrs:Attrs;low:number;high:number}) {
   const y=(v:number)=>6+46*(v-low)/(high-low);
   return <svg viewBox="0 0 60 84" width="60" height="84" aria-hidden="true">
-    <path d={"M0 "+y(0)+"H60"} stroke="#667b86" strokeDasharray="3 2"/>
+    <path d={"M0 "+y(0)+"H60"} stroke="var(--od-ink)" strokeDasharray="3 2"/>
     {points.map(({site,gm,cal},i)=>{
       const x=10+20*i,prev=points[i-1];
       return <g key={site} data-site={site}>
-        {gm!==null && cal!==null && <path d={"M"+x+" "+y(gm)+"V"+y(cal)} stroke="#bae0e6" strokeWidth="9"/>}
+        {gm!==null && cal!==null && <path d={"M"+x+" "+y(gm)+"V"+y(cal)} stroke="var(--od-done-soft)" strokeWidth="9"/>}
         {gm!==null && <>
-          {prev && prev.gm!==null && <line x1={x-20} x2={x} y1={y(prev.gm)} y2={y(gm)} stroke="#ad3c2b" strokeWidth="2"/>}
-          <circle cx={x} cy={y(gm)} r="3" fill="#ad3c2b"/>
+          {prev && prev.gm!==null && <line x1={x-20} x2={x} y1={y(prev.gm)} y2={y(gm)} stroke="var(--od-bad)" strokeWidth="2"/>}
+          <circle cx={x} cy={y(gm)} r="3" fill="var(--od-bad)"/>
         </>}
         {cal!==null && <>
-          {prev && prev.cal!==null && <line x1={x-20} x2={x} y1={y(prev.cal)} y2={y(cal)} stroke="#135a99" strokeWidth="2"/>}
-          <rect x={x-2.5} y={y(cal)-2.5} width="5" height="5" fill="#135a99"/>
+          {prev && prev.cal!==null && <line x1={x-20} x2={x} y1={y(prev.cal)} y2={y(cal)} stroke="var(--od-done)" strokeWidth="2"/>}
+          <rect x={x-2.5} y={y(cal)-2.5} width="5" height="5" fill="var(--od-done)"/>
         </>}
         {flagCodes.map((code,k)=>{
           const v=attrs[site+"."+code],cy=60+k*10;
-          if(v!=="1" && v!=="0") return <circle key={code} cx={x} cy={cy} r="1" fill="#b5c4c7"/>;
+          if(v!=="1" && v!=="0") return <circle key={code} cx={x} cy={cy} r="1" fill="var(--od-line)"/>;
           return <g key={code} data-indicator={code} data-positive={v}
             stroke={flagColors[k]} fill={v==="1"?flagColors[k]:"none"} strokeWidth="1.25">
             {k===0?<circle cx={x} cy={cy} r="3"/>:k===1?<rect x={x-3} y={cy-3} width="6" height="6"/>:
@@ -93,7 +93,7 @@ export function PerioOverview({en,rows,teeth,notation,active,pick}:Props) {
       <span>{en?"Solid = present · outline = absent · dot = unrecorded":"Đặc = có · rỗng = không · chấm nhỏ = chưa ghi"}</span>
       <span>┄ CEJ</span><b>● GM</b><b>■ CAL</b><span>{low} … {high} mm</span>
     </div>
-    <div className={styles.jaws} data-jaws="" role="region" tabIndex={0}
+    <div className={styles.perioJaws} data-jaws="" role="region" tabIndex={0}
       aria-label={en?"Both arches, probing depth in millimetres":"Hai hàm, độ sâu túi theo milimét"}>
       {jaws.map((groups,index)=>{
         const upper=index===0;
