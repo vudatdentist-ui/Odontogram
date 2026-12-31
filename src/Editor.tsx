@@ -7,7 +7,7 @@ import { add, bridgeEntry, conceptOf, describe, describeTooth, faceEntry, faceId
 import type { GeneralAssessmentScope, OdontogramData, OdontogramDataInput, OdontogramDentition, OdontogramEntry as Entry, OdontogramRegion, OdontogramSurface } from "./data-model";
 import { displayNumber, notations, type Notation } from "./notation";
 import { Perio } from "./Perio";
-import { FaceMap, facePaint, ToothArt } from "./ToothArt";
+import { FaceMap, facePaint, isFlat, ToothArt } from "./ToothArt";
 import styles from "./odontogram.module.css";
 
 export type EditorProps = {
@@ -131,16 +131,16 @@ export function Editor({
   const row = (teeth: readonly string[], jaw: "upper" | "lower", bare = false) => {
     const upper = jaw === "upper";
     return <div className={`${styles.arch} ${upper ? "" : styles.lowerArch}`} data-bare={bare || undefined} style={{ gridTemplateColumns: `minmax(0, 1fr) ${teeth.map(tooth => `calc(var(--od-unit) * ${anatomy(tooth).width})`).join(" ")} minmax(0, 1fr)` }} key={teeth[0]}>
-      {!bare && <Ridge upper={upper} />}
+      {!bare && <Ridge upper={upper} flat={isFlat(all.get(teeth[0]!))} />}
       {teeth.map((tooth, i) => {
         const look = all.get(tooth) ?? nothing, on = selected.includes(tooth), words = describeTooth(entries, tooth, english);
         return <div key={tooth} className={`${styles.toothCell} ${on ? styles.toothSelected : ""} ${i === teeth.length / 2 - 1 ? styles.beforeMidline : ""}`} title={words.length ? `${label(tooth)}: ${words.join("; ")}` : undefined}>
-          <div className={styles.toothIllustration}><ToothArt tooth={tooth} look={look} bed={!bare} region={single === tooth ? region : null} onRegion={where => press(tooth, where)} regionLabel={where => `${regionName(where, english)} ${label(tooth)}`} /></div>
+          <div className={styles.toothIllustration}><ToothArt tooth={tooth} look={look} gaps={[isFlat(all.get(teeth[i - 1] ?? "")), isFlat(all.get(teeth[i + 1] ?? ""))]} bed={!bare} region={single === tooth ? region : null} onRegion={where => press(tooth, where)} regionLabel={where => `${regionName(where, english)} ${label(tooth)}`} /></div>
           <button type="button" className={styles.toothNumber} data-fdi={tooth} onFocus={reveal} aria-pressed={on} aria-label={`${t("Chọn răng", "Select tooth")} ${label(tooth)}`} onClick={() => press(tooth)}>{label(tooth)}{words.length > 0 && entriesWatched(entries, tooth) && <i aria-hidden="true" />}</button>
           <FaceMap className={styles.surfaceMap} tooth={tooth} look={look} disabled={readOnly} label={faceLabel(tooth)} onFace={surface => paint(tooth, surface)} onClear={surface => write(remove(entries, faceId(tooth, surface)))} />
         </div>;
       })}
-      {!bare && <Ridge upper={upper} />}
+      {!bare && <Ridge upper={upper} flat={isFlat(all.get(teeth.at(-1)!))} />}
     </div>;
   };
   const jawLabel = (jaw: "upper" | "lower") => <div className={styles.archLabel} data-jaw={jaw}>
@@ -229,9 +229,10 @@ const omit = (attributes: Record<string, string>) => Object.fromEntries(Object.e
 const entriesWatched = (entries: readonly Entry[], tooth: string) => touching(entries, [tooth]).some(entry => entry.attributes?.followUp === "monitor");
 
 /** Gum and bone run on to the edge of the page. */
-function Ridge({ upper }: { upper: boolean }) {
+function Ridge({ upper, flat }: { upper: boolean; flat: boolean }) {
+  const gum = flat ? 1 : 9, bone = flat ? -8 : -2.5;
   return <svg className={styles.ridge} viewBox={`0 ${upper ? -view.rootRoom : -view.crownRoom} 10 ${view.rootRoom + view.crownRoom}`} preserveAspectRatio="none" aria-hidden="true"><g transform={upper ? undefined : "scale(1 -1)"}>
-    <rect y={-view.rootRoom} width="10" height={view.rootRoom + 9} fill="var(--od-gum)" /><rect y={-view.rootRoom} width="10" height={view.rootRoom - 2.5} fill="var(--od-bone)" /><rect y="8.2" width="10" height="1.6" fill="var(--od-gum-line)" />
+    <rect y={-view.rootRoom} width="10" height={view.rootRoom + gum} fill="var(--od-gum)" /><rect y={-view.rootRoom} width="10" height={view.rootRoom + bone} fill="var(--od-bone)" /><rect y={gum - .8} width="10" height="1.6" fill="var(--od-gum-line)" />
   </g></svg>;
 }
 

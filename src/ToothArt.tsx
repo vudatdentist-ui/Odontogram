@@ -43,25 +43,34 @@ function spot(surface: OdontogramSurface, a: Anatomy): { x: number; y: number; r
   return surface === "L" ? null : { x: 0, y: h * .97, rx: half * .52, ry: h * .2 };
 }
 
+/** No tooth stands here: the gum lies flat. */
+export const isFlat = (look: Look | undefined) => ["missing", "implant", "unerupted", "impacted"].some(id => look?.marks[id] && look.marks[id]!.look !== "plan");
 export type ToothArtProps = {
   tooth: string; look?: Look; className?: string | undefined;
   /** Draw the gum and bone the tooth stands in, edge to edge with its neighbours. */
   bed?: boolean;
+  /** Whether the place to the left and to the right, as seen on the page, is without a standing tooth. */
+  gaps?: readonly [left: boolean, right: boolean];
   /** Show only this much, from the neck: [from, height]. */
   part?: readonly [from: number, height: number] | undefined; onRegion?: ((region: OdontogramRegion) => void) | undefined; region?: OdontogramRegion | null | undefined; regionLabel?: (region: OdontogramRegion) => string;
 };
-export function ToothArt({ tooth, look = nothing, className, bed = true, part, onRegion, region, regionLabel }: ToothArtProps) {
+export function ToothArt({ tooth, look = nothing, className, bed = true, gaps = [false, false], part, onRegion, region, regionLabel }: ToothArtProps) {
   const uid = useId().replace(/[^\w-]/g, ""), a = anatomy(tooth), { marks: m, faces, regions, bridge } = look;
   const half = a.width / 2, h = a.crownHeight, L = a.rootLength, up = isUpper(tooth), flipX = isRight(tooth) ? 1 : -1, flipY = up ? 1 : -1;
   const there = (id: string) => (m[id] && m[id]!.look !== "plan" ? m[id] : undefined);
   const missing = there("missing"), implant = m.implant, buried = there("unerupted") ?? there("impacted"), erupting = there("erupting"), remnant = there("remnant"), broken = at(m.fracture, "form") === "break";
-  const gone = !!missing || implant?.look === "done" || implant?.look === "worn", flat = gone || !!buried, crownless = gone || !!remnant;
+  const gone = !!missing || implant?.look === "done" || implant?.look === "worn", flat = isFlat(look), crownless = gone || !!remnant;
   const recede = there("recession") ? 5 * Number(at(m.recession, "grade") || 1) : 0, loss = there("boneLoss") ? L * [.24, .24, .42, .62][Number(at(m.boneLoss, "grade") || 1)]! : 0;
   const pulpitis = there("pulpitis"), canal = m.rootCanal, crownMark = m.crown, top = -view.rootRoom;
   const fronts = a.roots.filter(root => !root.behind), tips = fronts.map(root => root.tip);
 
-  const papilla = flat ? 1 : 9, margin = flat ? 1.5 : -1.5 - recede, crest = flat ? -8 : -7 - loss, crestSide = flat ? -8 : -2.5 - loss * .92;
-  const hill = (side: number, middle: number, w: number, reach: number) => `M${-half - reach} ${top}V${side}${flat ? `Q0 ${middle + 3} ${half + reach} ${side}` : `C${-half + 5} ${side} ${-w - .5} ${side - 3} ${-w + .6} ${middle + 2.6}Q${-w * .66} ${middle - 1.5} 0 ${middle - 1.5}Q${w * .66} ${middle - 1.5} ${w - .6} ${middle + 2.6}C${w + .5} ${side - 3} ${half - 5} ${side} ${half + reach} ${side}`}V${top}Z`;
+  // Gum and bone meet the neighbours at the same height on either side; beside a gap the papilla is lost.
+  const [far, near] = flipX > 0 ? gaps : [gaps[1], gaps[0]], low = (gap: boolean) => flat || gap;
+  const margin = flat ? 1.5 : -1.5 - recede, crest = flat ? -8 : -7 - loss, papilla = (gap: boolean) => low(gap) ? 1 : 9, crestSide = (gap: boolean) => low(gap) ? Math.min(-8, -2.5 - loss * .92) : -2.5 - loss * .92;
+  const hill = (side: (gap: boolean) => number, middle: number, w: number, reach: number) => {
+    const [d, e] = [side(far), side(near)];
+    return `M${-half - reach} ${top}V${d}${flat ? `Q0 ${middle + 3} ${half + reach} ${e}` : `C${-half + 5} ${d} ${-w - .5} ${d - 3} ${-w + .6} ${middle + 2.6}Q${-w * .66} ${middle - 1.5} 0 ${middle - 1.5}Q${w * .66} ${middle - 1.5} ${w - .6} ${middle + 2.6}C${w + .5} ${e - 3} ${half - 5} ${e} ${half + reach} ${e}`}V${top}Z`;
+  };
   const line = (d: string, props: object) => <path d={d.replace(/^M\S+ \S+V/, `M${-half - 1} `).replace(/V\S+Z$/, "")} fill="none" {...props} />;
   // Bone reaches further than the gum behind it, or the gum would shine through as a thin line between teeth.
   const gum = hill(papilla, margin, a.neck, 1), bone = hill(crestSide, crest, a.neck + 1, 1.8);
@@ -161,7 +170,7 @@ export function ToothArt({ tooth, look = nothing, className, bed = true, part, o
         : <path d={`M${half * .86} ${h * .62}C${half * .4} ${h * .28} ${-half * .5} ${h * .28} ${-half * .8} ${h * .5}M${half * .86} ${h * .62}V${h * .2}`} fill="none" stroke={workPaint(m.denture).stroke} strokeWidth="3" strokeLinecap="round" />}</g>}
 
       {bed && !gone && !buried && <path d={gum} fill={there("periodontitis") ? c.bad : c.gum} opacity={there("periodontitis") ? .3 : .34} clipPath={`url(#${uid}g)`} />}
-      <clipPath id={`${uid}g`}><rect x={-half - 1} y={crestSide - 1} width={a.width + 2} height="60" /></clipPath>
+      <clipPath id={`${uid}g`}><rect x={-half - 1} y={Math.min(crestSide(far), crestSide(near)) - 1} width={a.width + 2} height="60" /></clipPath>
       {bed && loss > 0 && line(bone, { stroke: c.bad, strokeWidth: 1.6, strokeDasharray: "2.6 2" })}
       {bed && line(gum, there("periodontitis") ? { stroke: c.bad, strokeWidth: 2.6 } : { stroke: c.gumLine, strokeWidth: 1.6 })}
       {there("periodontitis") && [-1, 1].map(side => <path key={side} d={`M${side * (a.neck + 2)} 4C${side * (a.neck + 4)} -4 ${side * (a.neck + 1)} -13 ${side * (a.neck - 1.5)} -19C${side * (a.neck - .5)} -10 ${side * a.neck} -3 ${side * (a.neck - .5)} 1Z`} fill={c.bad} />)}

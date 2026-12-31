@@ -57,6 +57,7 @@
 .root .toothNumber { position: relative; scroll-margin-inline: 20px; align-self: center; min-width: 30px; min-height: 26px; margin: 2px 0; padding: 0 4px; border: 0; color: var(--od-on-mouth); font-size: 15px; white-space: nowrap; }
 .root .toothNumber:is(:hover, [aria-pressed="true"]) { background: var(--od-paper); color: var(--od-ink); }
 .toothNumber i { position: absolute; top: 2px; right: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--od-plan-soft); box-shadow: 0 0 0 1.5px var(--od-plan); }
+.toothSelected { z-index: 1; }
 .toothSelected::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--od-focus); background: color-mix(in srgb, var(--od-focus) 7%, transparent); pointer-events: none; }
 .beforeMidline::before { content: ""; position: absolute; z-index: 1; top: 0; right: -.5px; bottom: 0; border-right: 1px solid color-mix(in srgb, var(--od-on-mouth) 45%, transparent); pointer-events: none; }
 .occlusalPlane { display: flex; align-items: center; gap: 14px; padding: 4px max(20px, calc(50% - var(--od-chart-width) / 2)); background: var(--od-mouth); color: var(--od-on-mouth); font-size: 13px; }
