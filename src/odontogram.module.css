@@ -3,7 +3,7 @@
   --od-ink: var(--odontogram-ink, #24423b); --od-page: var(--odontogram-page, #dce6de); --od-paper: var(--odontogram-paper, #fdfefc); --od-tint: var(--odontogram-tint, #e8f0ea); --od-line: var(--odontogram-line, #c3d2c9); --od-focus: var(--odontogram-focus, #1f628f); --od-on-mouth: var(--odontogram-on-mouth, #dbe8e0); --od-mouth: var(--odontogram-mouth, #2f5148);
   --od-enamel: var(--odontogram-enamel, #fffefb); --od-root: var(--odontogram-root, #f1e7cf); --od-root-back: var(--odontogram-root-back, #ddd0b2); --od-pulp: var(--odontogram-pulp, #e6a89b); --od-gum: var(--odontogram-gum, #ecc7be); --od-gum-line: var(--odontogram-gum-line, #d99e94); --od-bone: var(--odontogram-bone, #f3e0d2); --od-face-line: var(--odontogram-face-line, #9fb3aa); --od-fissure: var(--odontogram-fissure, #b9c8c0);
   --od-bad: var(--odontogram-bad, #b03a2a); --od-bad-soft: var(--odontogram-bad-soft, #f1c3b8); --od-dark: var(--odontogram-dark, #4b4540); --od-done: var(--odontogram-done, #2f74a5); --od-done-soft: var(--odontogram-done-soft, #bcd8ea); --od-plan: var(--odontogram-plan, #a8740e); --od-plan-soft: var(--odontogram-plan-soft, #f6e6b4);
-  --od-steel: var(--odontogram-steel, #8fa1ab); --od-steel-soft: var(--odontogram-steel-soft, #cbd6db); --od-gold: var(--odontogram-gold, #dfc06a); --od-stone: var(--odontogram-stone, #dccf9f); --od-chart-width: var(--odontogram-chart-width, 1120px);
+  --od-steel: var(--odontogram-steel, #8fa1ab); --od-steel-soft: var(--odontogram-steel-soft, #cbd6db); --od-gold: var(--odontogram-gold, #dfc06a); --od-stone: var(--odontogram-stone, #dccf9f); --od-chart-width: var(--odontogram-chart-width, 1240px);
 }
 :where(.root, .assessment) { font-size: 14px; line-height: 1.4; color: var(--od-ink); font-variant-numeric: tabular-nums; }
 .root *, .assessment, .assessment * { box-sizing: border-box; }
@@ -34,12 +34,16 @@
 .mouthSummary span { font-weight: 400; }
 
 /* The mouth. Teeth keep their real proportions: one unit of the drawing is the same length for every tooth. */
-.chartPanel { overflow-x: auto; }
-.jaws { container-type: inline-size; min-width: 860px; background: linear-gradient(var(--od-page) 34px, var(--od-mouth) 0 calc(100% - 34px), var(--od-page) 0); }
+/* Sideways only, and only when the mouth is wider than its place: a scrollbar is never there for a pixel. */
+.chartPanel { overflow: auto hidden; }
+.jaws { container-type: inline-size; min-width: 860px; overflow: clip; background: var(--od-mouth); }
 .jaws[data-dentition="primary"] { min-width: 560px; }
 .jaws > * { --od-unit: calc(min(100cqw - 40px, var(--od-chart-width)) / 568); }
 .jaws[data-dentition="primary"] > * { --od-unit: calc(min(100cqw - 40px, var(--od-chart-width) * .8) / 356); }
-.arch { display: grid; align-items: stretch; background: var(--od-mouth); }
+/* The outer edge is bone behind the drawings too, so a rounded pixel never shows the dark of the mouth. */
+.arch { display: grid; align-items: stretch; background: linear-gradient(var(--od-bone) 6px, var(--od-mouth) 0); }
+.lowerArch { background: linear-gradient(to top, var(--od-bone) 6px, var(--od-mouth) 0); }
+.arch[data-bare] { background: var(--od-mouth); }
 .ridge { display: block; width: calc(100% + 1px); height: calc(var(--od-unit) * 99); }
 .lowerArch > .ridge { align-self: end; }
 .arch[data-bare] { padding-block: 4px; }
@@ -115,12 +119,22 @@
   .inspector > div:has(.focus) { grid-template-columns: minmax(270px, 330px) minmax(0, 1fr); }
   .inspectorActions { grid-column: 1 / -1; }
 }
-/* With room beside the mouth, everything stays in one view: teeth on the left, symbols on the right. */
+/* With room beside the mouth, everything stays in one frame and one view: teeth on the left, symbols on the right. */
 @container odontogram (min-width: 1140px) {
-  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 352px; }
-  .inspector { margin: 34px 0; padding: 0; border-width: 0 0 0 8px; }
-  .inspector > div { position: sticky; top: 0; gap: 14px; max-height: 100dvh; padding: 12px 14px 16px; overflow-y: auto; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 352px; border: 8px solid var(--od-ink); background: var(--od-paper); }
   .board { min-width: 0; }
+  .archLabel { background: var(--od-paper); }
+  .chartFooter { margin: 0; padding: 14px 20px 18px; border-top: 1px solid var(--od-line); }
+  .inspector { margin: 0; padding: 0; border-width: 0 0 0 8px; }
+  .inspector > div { position: sticky; top: var(--odontogram-top, 0px); gap: 14px; max-height: calc(100dvh - var(--odontogram-top, 0px)); padding: 12px 14px 16px; overflow-y: auto; }
+  /* The symbols keep their place under the picture however much is recorded; the list grows below them. */
+  .focus { display: contents; }
+  .focus > header { margin-bottom: -10px; }
+  .focusTooth, .chips { margin: 0; }
+  .palette { order: 1; }
+  .found, .empty { order: 2; }
+  .clear { order: 3; justify-self: start; }
+  .inspectorActions { order: 4; }
   .symbols { grid-template-columns: 1fr 1fr; gap: 2px; }
   .root .symbol { font-size: 13px; }
   .focusTooth svg:first-child { height: 200px; }
