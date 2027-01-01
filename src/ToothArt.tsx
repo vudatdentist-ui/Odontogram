@@ -211,4 +211,3 @@ const Picture = memo(function Picture({ tooth, look, bed, left, right }: { tooth
     })()}
   </>;
 }, (a, b) => a.tooth === b.tooth && a.bed === b.bed && a.left === b.left && a.right === b.right && sameLook(a.look, b.look));
-
