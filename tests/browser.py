@@ -105,6 +105,13 @@ with sync_playwright() as p:
     mark("bridge")
     none()
     page.get_by_role("button",name="Chân răng 12",exact=True).first.click(position={"x":14,"y":30})
+    # The tooth in hand offers crown and root to the keyboard too; on the mouth they are no stops of their own.
+    held=page.locator("aside").get_by_role("button",name="Thân răng 12",exact=True)
+    held.focus()
+    page.keyboard.press("Enter")
+    expect(held).to_have_attribute("aria-pressed","true")
+    page.locator("aside").get_by_role("button",name="Chân răng 12",exact=True).press("Space")
+    expect(held).to_have_attribute("aria-pressed","false")
     mark("fracture")
     click("Bỏ Nứt / gãy")
     expect(symbol("fracture")).to_have_attribute("aria-pressed","false")

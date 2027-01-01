@@ -206,7 +206,7 @@ export function Editor({
           </header>
           {single ? <div className={styles.focusTooth}>
             <div className={styles.focusBed}><Ridge upper={isUpper(single)} flat={isFlat(all.get(single))} />
-            <ToothArt tooth={single} look={all.get(single)} region={region} onRegion={where => setRegion(region === where ? null : where)} regionLabel={where => `${regionName(where, english)} ${label(single)}`} />
+            <ToothArt tooth={single} look={all.get(single)} reachable region={region} onRegion={where => setRegion(region === where ? null : where)} regionLabel={where => `${regionName(where, english)} ${label(single)}`} />
             <Ridge upper={isUpper(single)} flat={isFlat(all.get(single))} /></div>
             <FaceMap tooth={single} look={all.get(single)} letters disabled={readOnly} label={faceLabel(single)} onFace={surface => paint(single, surface)} onClear={surface => write(remove(entries, faceId(single, surface)))} />
           </div> : <div className={styles.chips}>{selected.map(tooth => <button type="button" key={tooth} aria-label={`${t("Bỏ chọn răng", "Deselect tooth")} ${label(tooth)}`} onClick={() => press(tooth)}>{label(tooth)}</button>)}</div>}
