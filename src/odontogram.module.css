@@ -1,6 +1,7 @@
+/* Nothing here has a frame: what can be pressed is a soft patch, and what is chosen sits on one. */
 /* Paint by name. A page repaints the whole chart by setting --odontogram-ink, --odontogram-gum and so on around it. */
 .root, .assessment, .paint {
-  --od-ink: var(--odontogram-ink, #17231e); --od-page: var(--odontogram-page, #ffffff); --od-paper: var(--odontogram-paper, #fdfefc); --od-tint: var(--odontogram-tint, #e8f0ea); --od-line: var(--odontogram-line, #e0e6e2); --od-rule: var(--odontogram-rule, #b7c1bb); --od-accent: var(--odontogram-accent, #1f6150); --od-radius: var(--odontogram-radius, 6px); --od-focus: var(--odontogram-focus, #1f628f); --od-on-mouth: var(--odontogram-on-mouth, #17231e); --od-mouth: var(--odontogram-mouth, #eaf0ed);
+  --od-ink: var(--odontogram-ink, #1c1f1e); --od-page: var(--odontogram-page, #ffffff); --od-paper: var(--odontogram-paper, #fdfefc); --od-tint: var(--odontogram-tint, #eff3f1); --od-fill: var(--odontogram-fill, #f0f4f2); --od-line: var(--odontogram-line, #e9edeb); --od-rule: var(--odontogram-rule, #cdd5d1); --od-accent: var(--odontogram-accent, #0e6e62); --od-radius: var(--odontogram-radius, 10px); --od-focus: var(--odontogram-focus, #1f628f); --od-on-mouth: var(--odontogram-on-mouth, #17231e); --od-mouth: var(--odontogram-mouth, #eaf0ed);
   --od-enamel: var(--odontogram-enamel, #fffefb); --od-root: var(--odontogram-root, #f1e0bd); --od-root-back: var(--odontogram-root-back, #dcc69c); --od-root-shade: var(--odontogram-root-shade, #9c733f);
   --od-edge: var(--odontogram-edge, #7d7059); --od-shade: var(--odontogram-shade, #8a8068); --od-enamel-warm: var(--odontogram-enamel-warm, #efdcb6); --od-enamel-body: var(--odontogram-enamel-body, #f8f3e8); --od-enamel-cool: var(--odontogram-enamel-cool, #dde6e8); --od-pulp: var(--odontogram-pulp, #e6a89b); --od-gum: var(--odontogram-gum, #ecc7be); --od-gum-line: var(--odontogram-gum-line, #d99e94); --od-bone: var(--odontogram-bone, #f3e0d2); --od-face-line: var(--odontogram-face-line, #9fb3aa); --od-fissure: var(--odontogram-fissure, #7d6644);
   --od-bad: var(--odontogram-bad, #b03a2a); --od-bad-soft: var(--odontogram-bad-soft, #f1c3b8); --od-dark: var(--odontogram-dark, #4b4540); --od-done: var(--odontogram-done, #2f74a5); --od-done-soft: var(--odontogram-done-soft, #bcd8ea); --od-plan: var(--odontogram-plan, #a8740e); --od-plan-soft: var(--odontogram-plan-soft, #f6e6b4);
@@ -9,36 +10,39 @@
 :where(.root, .assessment) { font-size: 14px; line-height: 1.4; color: var(--od-ink); font-variant-numeric: tabular-nums; }
 .root *, .assessment, .assessment * { box-sizing: border-box; }
 .root { container: odontogram / inline-size; min-width: 0; }
-:is(.root, .assessment) :where(button, select, textarea) { min-height: 38px; padding: 4px 12px; border: 1px solid var(--od-rule); border-radius: var(--od-radius); background: var(--od-paper); color: inherit; font: inherit; font-weight: 500; cursor: pointer; }
-:is(.root, .assessment) :where(select) { max-width: 100%; padding-right: 6px; background: var(--od-paper); font-weight: 500; }
+:is(.root, .assessment) :where(button, select, textarea) { min-height: 38px; padding: 4px 12px; border: 1px solid transparent; border-radius: var(--od-radius); background: var(--od-fill); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+:is(.root, .assessment) :where(select) { max-width: 100%; padding-right: 6px; background: var(--od-fill); font-weight: 500; }
 :is(.root, .assessment) :where(button) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-:is(.root, .assessment) :where(button:hover:not(:disabled)) { background: color-mix(in srgb, var(--od-ink) 5%, transparent); }
-:is(.root, .assessment) :where(button[aria-pressed="true"]) { border-color: var(--od-accent); background: var(--od-tint); font-weight: 600; }
+:is(.root, .assessment) :where(button:hover:not(:disabled)) { background: color-mix(in srgb, var(--od-ink) 9%, transparent); }
+:is(.root, .assessment) :where(button[aria-pressed="true"], button[aria-pressed="true"]:hover:not(:disabled)) { background: var(--od-accent); color: var(--od-paper); font-weight: 700; }
 :is(.root, .assessment) :where(button:disabled) { cursor: default; opacity: .5; }
 :is(.root, .assessment) :where(button, select, textarea, [role="button"]):focus-visible { outline: 2px solid var(--od-focus); outline-offset: 2px; }
 .root :where(h3, p, ul, fieldset), .assessment :where(h2, fieldset) { margin: 0; padding: 0; border: 0; list-style: none; }
 
-.toolbar, .brushes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; }
+.toolbar, .brushes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 0; }
 .toolbar .steps { display: inline-flex; gap: 2px; }
 .toolbar button > strong { padding: 0 6px; border-radius: 4px; background: var(--od-tint); font-size: 13px; }
-.toolbarStats { display: flex; gap: 16px; margin-left: auto; }
+.toolbarStats { display: flex; gap: 13px; margin-left: auto; }
 .toolbarStats { color: color-mix(in srgb, var(--od-ink) 70%, transparent); }
 .toolbarStats strong { color: var(--od-ink); font-weight: 600; }
-.iconButton { width: 38px; padding: 0; border-color: transparent; background: none; }
-.segmented { display: inline-flex; padding: 2px; border: 1px solid var(--od-rule); border-radius: var(--od-radius); background: var(--od-paper); }
-.segmented button { min-height: 32px; border: 0; border-radius: 4px; }
-.segmented button[data-plan][aria-pressed="true"] { background: var(--od-plan-soft); color: var(--od-ink); box-shadow: inset 0 0 0 2px var(--od-plan); }
+.iconButton { width: 38px; padding: 0; background: none; }
+.segmented { display: inline-flex; gap: 2px; }
+.segmented button { background: none; color: color-mix(in srgb, var(--od-ink) 72%, transparent); }
+.segmented button[aria-pressed="true"] { background: var(--od-tint); color: var(--od-ink); }
+.segmented button[data-plan][aria-pressed="true"] { background: var(--od-plan-soft); color: var(--od-ink); }
 .brushes { gap: 4px; padding-top: 0; }
-.brushes > button { padding: 4px 10px; border-color: transparent; background: none; }
-.brushes > button[aria-pressed="true"] { border-color: var(--od-accent); background: var(--od-tint); }
-.brushes > :is(select, div) { margin-left: 8px; }
-.mouthSummary { justify-content: flex-start; min-height: 32px; margin-bottom: 6px; padding: 0; border: 0; text-align: left; }
+.brushes > button { padding: 4px 9px; background: none; font-weight: 500; }
+.brushes > button[aria-pressed="true"] { background: var(--od-tint); color: var(--od-ink); font-weight: 700; }
+.brushes > :is(select, div) { margin-left: 4px; }
+.brushes > select { max-width: 142px; }
+.mouthSummary { justify-content: flex-start; min-height: 32px; margin-bottom: 6px; padding: 0; border: 0; background: none; text-align: left; }
 .mouthSummary span { font-weight: 400; }
 
 /* The mouth. Teeth keep their real proportions: one unit of the drawing is the same length for every tooth. */
 /* Sideways only, and only when the mouth is wider than its place: a scrollbar is never there for a pixel. */
 .chartPanel { overflow: auto hidden; }
-.jaws { container-type: inline-size; min-width: 860px; overflow: clip; background: var(--od-mouth); }
+/* The ground stops short of both ends, so the labels and the round corners stand on the page itself. */
+.jaws { container-type: inline-size; min-width: 860px; overflow: clip; background: linear-gradient(transparent 60px, var(--od-mouth) 0 calc(100% - 60px), transparent 0); }
 .jaws[data-dentition="primary"] { min-width: 560px; }
 /* A tablet held upright shows the whole mouth; only a phone scrolls along it. */
 @container odontogram (min-width: 640px) { .jaws { min-width: 0; } }
@@ -46,7 +50,8 @@
 .jaws[data-dentition="primary"] > * { --od-unit: calc(min(100cqw - 40px, var(--od-chart-width) * .8) / 350); }
 /* The outer edge is bone behind the drawings too, so a rounded pixel never shows the dark of the mouth. */
 .arch { display: grid; align-items: stretch; background: linear-gradient(var(--od-bone) 6px, var(--od-mouth) 0); }
-.lowerArch { background: linear-gradient(to top, var(--od-bone) 6px, var(--od-mouth) 0); }
+.arch { overflow: clip; border-radius: calc(var(--od-radius) * 1.6) calc(var(--od-radius) * 1.6) 0 0; }
+.lowerArch { border-radius: 0 0 calc(var(--od-radius) * 1.6) calc(var(--od-radius) * 1.6); background: linear-gradient(to top, var(--od-bone) 6px, var(--od-mouth) 0); }
 .arch[data-bare] { background: var(--od-mouth); }
 .ridge { display: block; width: calc(100% + 1px); height: calc(var(--od-unit) * 116); }
 .lowerArch > .ridge { align-self: end; }
@@ -70,22 +75,22 @@
 .beforeMidline::before { content: ""; position: absolute; z-index: 1; top: 0; right: -.5px; bottom: 0; border-right: 1px solid color-mix(in srgb, var(--od-on-mouth) 45%, transparent); pointer-events: none; }
 .occlusalPlane { display: flex; align-items: center; gap: 14px; padding: 4px max(20px, calc(50% - var(--od-chart-width) / 2)); background: var(--od-mouth); color: var(--od-on-mouth); font-size: 13px; }
 .occlusalPlane::before, .occlusalPlane::after { content: ""; flex: 1; border-top: 1px solid color-mix(in srgb, var(--od-on-mouth) 35%, transparent); }
-.archLabel { display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 max(20px, calc(50cqw - var(--od-chart-width) / 2)); background: var(--od-page); font-size: 13px; }
+.archLabel { display: flex; justify-content: space-between; align-items: center; height: 32px; padding: 0 max(20px, calc(50cqw - var(--od-chart-width) / 2)); background: var(--od-page); font-size: 13px; }
 .archLabel[data-jaw="lower"] span { visibility: hidden; }
-.archLabel button { gap: 4px; min-height: 30px; padding: 0 10px; border: 0; }
-.archLabel button strong { font-weight: 500; }
+.archLabel button { gap: 4px; min-height: 28px; padding: 0 10px; border: 0; background: none; font-weight: 700; }
+.archLabel button strong { font-weight: 600; }
 .archLabel button strong:not(:empty)::before { content: "· "; }
 .chartFooter { margin-top: 14px; }
 
 /* What is on the selected teeth, beside everything that can be put on them. */
-.inspector { margin-top: 18px; padding: 16px; border: 1px solid var(--od-line); border-radius: var(--od-radius); background: var(--od-paper); }
+.inspector { margin-top: 22px; }
 .inspector > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 36px; }
 .hint { grid-column: 1 / -1; }
-.inspector :where(h3) { font-size: 16px; font-weight: 600; }
+.inspector :where(h3) { font-size: 16px; font-weight: 700; }
 .focus > header, .palette section > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
-.focus h3 { display: flex; align-items: baseline; gap: 10px; font-size: 22px; }
-.focus h3 small { font-size: 14px; font-weight: 500; }
-.focusTooth { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 12px; padding: 0 12px 0 0; background: var(--od-mouth); }
+.focus h3 { display: flex; align-items: baseline; gap: 10px; font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+.focus h3 small { font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.focusTooth { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 12px; padding: 0 12px 0 0; overflow: clip; border-radius: calc(var(--od-radius) * 1.4); background: var(--od-mouth); }
 .focusBed { --od-unit: 2px; display: flex; flex: none; }
 .focusBed svg { height: calc(var(--od-unit) * 116); }
 .focusBed .ridge { width: 18px; margin-inline: -1px; }
@@ -93,32 +98,32 @@
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
 .chips button { min-height: 34px; padding: 0 10px; }
 .found li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 0; border-top: 1px solid var(--od-line); }
-.found b { flex: 1 1 auto; margin-right: auto; font-weight: 600; }
+.found b { flex: 1 1 auto; margin-right: auto; font-weight: 700; }
 .found b span { display: block; font-size: 13px; font-weight: 400; }
 .found li > button:last-child { order: 1; width: 32px; min-height: 32px; }
-.found select { order: 2; flex: 0 1 auto; min-height: 34px; padding: 2px 4px; border-width: 1px; font-size: 13px; }
-.found select[data-status="planned"] { border-color: var(--od-plan); background: var(--od-plan-soft); }
-.found select[data-status="replace"] { border-color: var(--od-bad); background: var(--od-bad-soft); }
+.found select { order: 2; flex: 0 1 auto; min-height: 34px; padding: 2px 4px; font-size: 13px; }
+.found select[data-status="planned"] { background: var(--od-plan-soft); }
+.found select[data-status="replace"] { background: var(--od-bad-soft); }
 .found label { order: 2; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .found li::after { content: ""; order: 1; flex-basis: 100%; margin-top: -6px; }
 .empty { padding: 8px 0; }
-.clear { margin-top: 8px; min-height: 34px; padding: 0; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+.clear { margin-top: 8px; min-height: 34px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
 .palette { display: grid; gap: 14px; align-content: start; }
-.palette > p { padding: 8px 12px; background: var(--od-plan-soft); font-weight: 600; }
+.palette > p { padding: 9px 13px; border-radius: var(--od-radius); background: var(--od-plan-soft); font-weight: 600; }
 .symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 2px 8px; }
 .tabs { display: none; }
-.root .symbol { justify-content: flex-start; min-height: 54px; padding: 3px 8px 3px 3px; border-color: transparent; background: none; text-align: left; line-height: 1.25; }
-.root .symbol:hover:not(:disabled) { border-color: var(--od-rule); background: none; }
-.root .symbol[aria-pressed="true"] { border-color: var(--od-accent); background: var(--od-tint); }
+.root .symbol { justify-content: flex-start; min-height: 54px; padding: 3px 8px 3px 3px; background: none; font-weight: 500; text-align: left; line-height: 1.25; }
+.root .symbol:hover:not(:disabled) { background: var(--od-tint); }
+.root .symbol[aria-pressed="true"] { border-color: var(--od-accent); background: var(--od-tint); color: var(--od-ink); font-weight: 700; }
 .root .symbol[aria-pressed="mixed"] { border: 1px dashed var(--od-accent); }
-.picture { flex: none; width: 46px; height: 46px; overflow: hidden; border-radius: 4px; background: var(--od-mouth); }
+.picture { flex: none; width: 46px; height: 46px; overflow: hidden; border-radius: 8px; background: var(--od-mouth); }
 .picture svg { display: block; width: 46px; height: 46px; }
 .inspectorActions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* One group at a time where there is no room for all four. */
 @container odontogram (max-width: 599.9px) or (min-width: 900px) {
-  .tabs { display: grid; grid-template-columns: repeat(5, auto); border-bottom: 1px solid var(--od-line); }
-  .root .tabs button { min-height: 36px; padding: 0 1px; border: 0; border-radius: 0; background: none; font-size: 13px; white-space: nowrap; }
-  .root .tabs button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--od-accent); }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .root .tabs button { flex: 0 1 auto; min-height: 34px; padding: 0 7px; border: 0; background: none; color: color-mix(in srgb, var(--od-ink) 72%, transparent); font-size: 13px; white-space: nowrap; }
+  .root .tabs button[aria-pressed="true"] { background: var(--od-tint); color: var(--od-ink); }
   .palette section:not([data-open]), .palette section h3 { display: none; }
   .palette section > header:not(:has(div)) { display: none; }
 }
@@ -126,15 +131,14 @@
   .inspector > div:has(.focus) { grid-template-columns: minmax(270px, 330px) minmax(0, 1fr); }
   .inspectorActions { grid-column: 1 / -1; }
 }
-/* With room beside the mouth, everything stays in one frame and one view: teeth on the left, symbols on the right. */
+/* With room beside the mouth, everything stays in one view: teeth on the left, symbols on the right. */
 @container odontogram (min-width: 900px) {
-  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 26%, 360px); border: 1px solid var(--od-line); border-radius: var(--od-radius); background: var(--od-paper); }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 26%, 360px); gap: 0 20px; }
   .board { min-width: 0; }
   .jaws { min-width: 540px; }
-  .archLabel { background: var(--od-paper); }
-  .chartFooter { margin: 0; padding: 14px 20px 18px; border-top: 1px solid var(--od-line); }
-  .inspector { margin: 0; padding: 0; border-width: 0 0 0 1px; border-radius: 0; }
-  .inspector > div { position: sticky; top: var(--odontogram-top, 0px); gap: 14px; max-height: calc(100dvh - var(--odontogram-top, 0px)); padding: 12px 14px 16px; overflow-y: auto; }
+  .chartFooter { margin: 0; padding: 14px 0 0; }
+  .inspector { margin: 0; }
+  .inspector > div { position: sticky; top: var(--odontogram-top, 0px); gap: 14px; max-height: calc(100dvh - var(--odontogram-top, 0px)); padding: 4px 2px 16px; overflow-y: auto; }
   /* The symbols keep their place under the picture however much is recorded; the list grows below them. */
   .focus { display: contents; }
   .focus > header { margin-bottom: -10px; }
@@ -148,36 +152,36 @@
   .focusBed { --od-unit: 1.8px; }
 }
 
-.assessment { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--od-rule); border-radius: 10px; background: var(--od-paper); overflow: hidden auto; }
-.assessment::backdrop { background: color-mix(in srgb, #24423b 58%, transparent); }
-.assessment > div { display: grid; gap: 14px; padding: 18px 20px 20px; }
+.assessment { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: calc(var(--od-radius) * 2); background: var(--od-paper); box-shadow: 0 32px 90px -24px rgb(28 31 30 / .5); overflow: hidden auto; }
+.assessment::backdrop { background: rgb(28 38 35 / .34); }
+.assessment > div { display: grid; gap: 18px; padding: 24px 28px 28px; }
 .assessment header { display: flex; align-items: center; justify-content: space-between; }
-.assessment h2 { font-size: 18px; font-weight: 600; }
+.assessment h2 { font-size: 24px; font-weight: 800; letter-spacing: -.035em; }
 .assessment .segmented { justify-self: start; }
 .assessmentGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px 24px; }
 .assessmentGroups fieldset { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
-.assessmentGroups legend { padding: 0 0 4px; font-weight: 600; }
-.assessmentGroups button { min-height: 34px; padding: 2px 10px; border-width: 1px; font-weight: 500; }
+.assessmentGroups legend { padding: 0 0 6px; font-weight: 700; }
+.assessmentGroups button { min-height: 36px; padding: 2px 12px; }
 .assessmentNote { display: grid; gap: 4px; font-weight: 600; }
-.assessmentNote textarea { width: 100%; padding: 8px 10px; background: var(--od-paper); font-weight: 400; cursor: text; resize: vertical; }
+.assessmentNote textarea { width: 100%; padding: 10px 12px; background: var(--od-fill); font-weight: 400; cursor: text; resize: vertical; }
 
 /* Three stages of one mouth, for pages that keep them in the browser. */
 .stagePanel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 12px 0 0; }
 .stageSwitcher { display: flex; flex-wrap: wrap; margin-right: auto; }
-.root .stageSwitcher button { margin-right: 22px; padding: 4px 0; border: 0; border-radius: 0; background: none; }
+.root .stageSwitcher button { padding: 4px 13px; border: 0; background: none; color: color-mix(in srgb, var(--od-ink) 72%, transparent); }
 .stageSwitcher button > span { display: none; }
-.root .stageSwitcher button[aria-selected="true"] { box-shadow: inset 0 -2px var(--od-accent); font-weight: 600; }
+.root .stageSwitcher button[aria-selected="true"] { background: var(--od-tint); color: var(--od-ink); font-weight: 700; }
 .stageContextActions, .stageResetMenu { position: relative; display: flex; gap: 6px; }
-.stageResetPopover { position: absolute; z-index: 5; top: 100%; right: 0; display: grid; width: max-content; padding: 6px; border: 1px solid var(--od-rule); border-radius: var(--od-radius); background: var(--od-paper); }
-.root .stageResetPopover button { justify-content: flex-start; border: 0; }
+.stageResetPopover { position: absolute; z-index: 5; top: 100%; right: 0; display: grid; width: max-content; padding: 6px; border-radius: calc(var(--od-radius) * 1.4); background: var(--od-paper); box-shadow: 0 0 0 1px rgb(28 31 30 / .05), 0 16px 44px -10px rgb(28 31 30 / .24); }
+.root .stageResetPopover button { justify-content: flex-start; border: 0; background: none; }
 .standalone { min-height: 100dvh; padding: 0 clamp(12px, 2vw, 32px) 40px; background: var(--od-page); }
-.header { display: flex; align-items: center; justify-content: space-between; min-height: 58px; margin-inline: calc(-1 * clamp(12px, 2vw, 32px)); padding-inline: clamp(12px, 2vw, 32px); border-bottom: 1px solid var(--od-line); }
+.header { display: flex; align-items: center; justify-content: space-between; min-height: 58px; margin-inline: calc(-1 * clamp(12px, 2vw, 32px)); padding-inline: clamp(12px, 2vw, 32px); }
 .header a { display: inline-flex; align-items: center; gap: 10px; color: inherit; font-weight: 700; text-decoration: none; }
 .header img { width: 30px; height: 30px; }
 
 /* Periodontal measurements. */
 .perio, .perioReport { min-width: 0; font-size: 13px; line-height: 1.5; }
-.root .perio { padding: 14px 16px; border: 1px solid var(--od-line); border-radius: var(--od-radius); background: var(--od-paper); }
+.root .perio { padding: 6px 0; }
 .perioNav, .perioLegend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 12px; }
 .perioLegend { margin: 8px 0; }
 .perioNav label { display: flex; align-items: center; gap: 6px; }
@@ -220,7 +224,7 @@
 .overview .archTooth[data-empty="true"] { opacity: .45; }
 .perioSide { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 54px; padding-block: 2px; }
 .perioSide svg { width: 100%; max-width: 54px; height: auto; }
-.root .perio button.archTooth[aria-pressed="true"] { background: var(--od-tint); box-shadow: inset 0 0 0 2px var(--od-ink); }
+.root .perio button.archTooth[aria-pressed="true"] { background: var(--od-tint); color: inherit; box-shadow: inset 0 0 0 2px var(--od-ink); }
 .root .perio button.archTooth[aria-pressed="true"] strong { background: var(--od-ink); color: var(--od-paper); }
 .root .perio button.archTooth:focus-visible { outline-offset: -3px; }
 .probeNumbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; max-width: 54px; font-size: 10px; font-weight: 500; text-align: center; }
@@ -228,8 +232,6 @@
 @media (max-width: 600px) {
   .toolbarStats { margin-left: 0; }
   .symbols { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-  .inspector { padding: 14px 12px; }
-  .root .perio { padding: 8px; }
   .perioGrid :is(th, td), .perioReport :is(th, td) { padding: 1px; font-size: 11px; }
   .perioArch { min-width: 744px; }
 }
