@@ -1,6 +1,6 @@
 {
   "name": "codexdentist-odontogram",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Reusable FDI odontogram for React applications",
   "license": "AGPL-3.0-or-later",
   "type": "module",

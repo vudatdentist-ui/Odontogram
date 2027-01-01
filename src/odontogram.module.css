@@ -122,7 +122,7 @@
 /* One group at a time where there is no room for all four. */
 @container odontogram (max-width: 599.9px) or (min-width: 900px) {
   .tabs { display: flex; flex-wrap: wrap; justify-content: space-between; }
-  .root .tabs button { flex: 0 1 auto; min-height: 34px; padding: 0 7px; border: 0; background: none; color: color-mix(in srgb, var(--od-ink) 72%, transparent); font-size: 13px; white-space: nowrap; }
+  .root .tabs button { flex: 0 1 auto; min-height: 34px; padding: 0 5px; border: 0; background: none; color: color-mix(in srgb, var(--od-ink) 72%, transparent); font-size: 13px; white-space: nowrap; }
   .root .tabs button[aria-pressed="true"] { background: var(--od-tint); color: var(--od-ink); }
   .palette section:not([data-open]), .palette section h3 { display: none; }
   .palette section > header:not(:has(div)) { display: none; }
@@ -152,14 +152,14 @@
   .focusBed { --od-unit: 1.8px; }
 }
 
-.assessment { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: calc(var(--od-radius) * 2); background: var(--od-paper); box-shadow: 0 32px 90px -24px rgb(28 31 30 / .5); overflow: hidden auto; }
+.assessment { margin: auto; width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: calc(var(--od-radius) * 2); background: var(--od-paper); box-shadow: 0 32px 90px -24px rgb(28 31 30 / .5); overflow: hidden auto; }
 .assessment::backdrop { background: rgb(28 38 35 / .34); }
 .assessment > div { display: grid; gap: 18px; padding: 24px 28px 28px; }
 .assessment header { display: flex; align-items: center; justify-content: space-between; }
 .assessment h2 { font-size: 24px; font-weight: 800; letter-spacing: -.035em; }
 .assessment .segmented { justify-self: start; }
 .assessmentGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px 24px; }
-.assessmentGroups fieldset { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.assessmentGroups fieldset { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 4px; min-width: 0; }
 .assessmentGroups legend { padding: 0 0 6px; font-weight: 700; }
 .assessmentGroups button { min-height: 36px; padding: 2px 12px; }
 .assessmentNote { display: grid; gap: 4px; font-weight: 600; }

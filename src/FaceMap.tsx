@@ -8,7 +8,7 @@ import { at, blob, c, dressed, facePaint, Round, sameLook } from "./paint";
 
 /** What lies under and over the five buttons of a face map. */
 const Relief = memo(function Relief({ uid, tooth, look, over, fine }: { uid: string; tooth: string; look: Look; over: boolean; fine?: boolean | undefined }) {
-  const a = anatomy(tooth), x = a.width / 2, d = a.depth / 2, front = isFront(tooth), middle = (front ? "I" : "O") as OdontogramSurface, { x: mx, y: cy } = a.middle, flipX = isRight(tooth) ? 1 : -1, flipY = isUpper(tooth) ? 1 : -1;
+  const a = anatomy(tooth), x = a.width / 2, d = a.depth / 2, front = isFront(tooth), middle = (front ? "I" : "O") as OdontogramSurface, flipX = isRight(tooth) ? 1 : -1, flipY = isUpper(tooth) ? 1 : -1;
   const hangs = ["missing", "implant"].some(id => look.marks[id] && look.marks[id]!.look !== "plan"), winged = !hangs && look.bridge?.entry.attributes?.design === "adhesive", sideways = (from: boolean, to: boolean) => flipX > 0 ? { before: from, after: to } : { before: to, after: from };
   const kind = (["crown", "endocrown", "overlay", "onlay", "inlay"] as const).find(id => look.marks[id]) ?? (look.bridge && !winged ? "crown" : undefined), mark = kind && (look.marks[kind] ?? look.bridge), crown = kind === "crown" || kind === "endocrown";
   const shapeOf = (surface: OdontogramSurface) => surface === middle ? a.faces.top : a.faces[surface as "B" | "L" | "M" | "D"];
@@ -50,7 +50,7 @@ const facePlaces = (tooth: string): Record<string, [number, number]> => {
 };
 /** The five faces from the biting side, cheek outwards. Each one is a button. */
 export function FaceMap({ tooth, look = nothing, className, letters, disabled, label, onFace, onClear }: {
-  tooth: string; look?: Look; className?: string | undefined; letters?: boolean; disabled?: boolean; label?: (surface: OdontogramSurface, mark?: Mark) => string; onFace?: (surface: OdontogramSurface) => void; onClear?: (surface: OdontogramSurface) => void;
+  tooth: string; look?: Look | undefined; className?: string | undefined; letters?: boolean; disabled?: boolean; label?: (surface: OdontogramSurface, mark?: Mark) => string; onFace?: (surface: OdontogramSurface) => void; onClear?: (surface: OdontogramSurface) => void;
 }) {
   const uid = useId().replace(/[^\w-]/g, ""), a = anatomy(tooth), x = a.width / 2, y = view.table / 2, up = isUpper(tooth), flipX = isRight(tooth) ? 1 : -1, flipY = up ? 1 : -1, front = isFront(tooth);
   const blank = facesGone.some(id => look.marks[id] && look.marks[id]!.look !== "plan"), off = disabled || blank;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- Save "needs replacing" as the text `"true"`, like every other attribute, for servers that only take text.
+  The earlier `true` is still read.
+- Keep the general assessment in the middle of a page that clears the margins of every element, its choices
+  at their own height, and the five groups of symbols on one line in a wider typeface.
+- Pass stricter TypeScript settings when the sources are built into an application.
+
 ## 1.0.0
 
 - Draw every kind of tooth on its own from average measurements in millimetres: 26 crowns

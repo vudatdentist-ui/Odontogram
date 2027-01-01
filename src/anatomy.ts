@@ -87,7 +87,7 @@ function curve(points: P[], closed = false): string {
 }
 /** A canal is widest at the chamber and draws in towards the tip. */
 function canal(line: P[], wide: number): string {
-  const middle = line.map(front), sides = middle.map((p, i) => {
+  const middle = line.map(front), sides = middle.map((_, i) => {
     const a = middle[Math.max(0, i - 1)]!, b = middle[Math.min(middle.length - 1, i + 1)]!, long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = wide * (1 - .72 * i / (middle.length - 1));
     return [(b[1] - a[1]) / long * w, -(b[0] - a[0]) / long * w] as const;
   });

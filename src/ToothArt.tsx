@@ -1,8 +1,8 @@
-import { memo, useId, type ReactNode } from "react";
+import { memo, useId } from "react";
 import { anatomy, isFront, isRight, isUpper, view, type Anatomy } from "./anatomy";
 import { nothing, type Look, type Mark } from "./chart";
 import type { OdontogramRegion, OdontogramSurface } from "./data-model";
-import { at, blob, c, dressed, facePaint, patch, Round, sameLook, workPaint, type Paint } from "./paint";
+import { at, blob, c, dressed, facePaint, patch, Round, sameLook, workPaint } from "./paint";
 import { BracketFront, BridgeFront, CrownFront, DentureFront, ImplantFront, InlayFront, Stuff, VeneerFront, workOf } from "./Prosthetics";
 
 /** Where a face shows on the front of the crown. The inner face is turned away and is only on the map. */
@@ -24,7 +24,7 @@ function filled(surface: OdontogramSurface, a: Anatomy, front: boolean): string 
 /** No tooth stands here: the gum lies flat. */
 export const isFlat = (look: Look | undefined) => ["missing", "implant", "unerupted", "impacted"].some(id => look?.marks[id] && look.marks[id]!.look !== "plan");
 export type ToothArtProps = {
-  tooth: string; look?: Look; className?: string | undefined;
+  tooth: string; look?: Look | undefined; className?: string | undefined;
   /** Draw the gum and bone the tooth stands in, edge to edge with its neighbours. */
   bed?: boolean;
   /** Whether the place to the left and to the right, as seen on the page, is without a standing tooth. */

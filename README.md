@@ -198,7 +198,7 @@ cả hai bộ răng. Các mảng phẳng cũ chỉ phản ánh bộ răng đang 
 `attributes.conditionId` xác định công cụ. Các trường tùy chọn gồm
 `icdas` (chuỗi từ "1" đến "6"), `followUp` ("monitor") và `material`
 ("composite", "gic", "amalgam", "ceramic", "gold", "metal", "temporary").
-Việc cần làm có `status: "planned"`; việc cần thay có `attributes.replace: true`.
+Việc cần làm có `status: "planned"`; việc cần thay có `attributes.replace: "true"`.
 Danh mục ký hiệu và mọi giá trị hợp lệ nằm trong `src/catalog.ts`.
 
 
