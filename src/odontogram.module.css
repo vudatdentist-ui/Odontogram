@@ -64,7 +64,7 @@
 .toothIllustration svg { display: block; width: 100%; overflow: visible; }
 .toothCell :global(.od-zone), .toothCell :global(.od-face[role="button"]), .focusTooth :global(.od-zone), .focusTooth :global(.od-face[role="button"]) { cursor: pointer; outline: 0; }
 .root :global(.od-zone):hover { fill: color-mix(in srgb, var(--od-ink) 7%, transparent); }
-.root :global(.od-zone)[data-selected] { fill: color-mix(in srgb, var(--od-focus) 12%, transparent); stroke: var(--od-focus); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.root :global(.od-zone):is([data-selected], :focus-visible) { fill: color-mix(in srgb, var(--od-focus) 12%, transparent); stroke: var(--od-focus); stroke-width: 1.6; stroke-dasharray: 4 3; }
 .root :global(.od-face[role="button"]):is(:hover, :focus-visible) { stroke: var(--od-focus); stroke-width: 2.4; }
 .chartPanel[data-held] { cursor: copy; }
 .root .toothNumber { position: relative; scroll-margin-inline: 20px; align-self: center; min-width: 0; min-height: 26px; margin: 2px 0; padding: 0; border: 0; background: none; color: var(--od-on-mouth); font-size: clamp(12.5px, calc(var(--od-unit) * 13), 15px); white-space: nowrap; }

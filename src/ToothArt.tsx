@@ -31,12 +31,15 @@ export type ToothArtProps = {
   gaps?: readonly [left: boolean, right: boolean];
   /** Show only this much, from the neck: [from, height]. */
   part?: readonly [from: number, height: number] | undefined; onRegion?: ((region: OdontogramRegion) => void) | undefined; region?: OdontogramRegion | null | undefined; regionLabel?: (region: OdontogramRegion) => string;
+  /** Let the keyboard reach crown and root. Left out on a whole mouth, where it would put two stops on every tooth. */
+  reachable?: boolean;
 };
 const none = [false, false] as const;
-export function ToothArt({ tooth, look = nothing, className, bed = true, gaps = none, part, onRegion, region, regionLabel }: ToothArtProps) {
+export function ToothArt({ tooth, look = nothing, className, bed = true, gaps = none, part, onRegion, region, regionLabel, reachable = false }: ToothArtProps) {
   const a = anatomy(tooth), half = a.width / 2, up = isUpper(tooth);
   const zone = (where: OdontogramRegion, y: number, height: number) => <rect key={where} className="od-zone" x={-half} y={y} width={a.width} height={height} fill="transparent" data-selected={region === where || undefined}
-    role="button" tabIndex={-1} aria-label={regionLabel?.(where)} aria-pressed={region === where} onClick={() => onRegion?.(where)} />;
+    role="button" tabIndex={reachable ? 0 : -1} aria-label={regionLabel?.(where)} aria-pressed={region === where} onClick={() => onRegion?.(where)}
+    onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onRegion?.(where); } }} />;
   return <svg className={dressed(className)} viewBox={part ? `${-half} ${part[0]} ${a.width} ${part[1]}` : `${-half} ${up ? -view.rootRoom : -view.crownRoom} ${a.width} ${view.rootRoom + view.crownRoom}`} aria-hidden={onRegion ? undefined : true}>
     <Picture tooth={tooth} look={look} bed={bed} left={gaps[0]} right={gaps[1]} />
     {onRegion && !isGone(look) && <g transform={`scale(${isRight(tooth) ? 1 : -1} ${up ? 1 : -1})`}>{zone("root", -view.rootRoom, view.rootRoom - 2)}{zone("crown", -2, view.crownRoom + 2)}</g>}

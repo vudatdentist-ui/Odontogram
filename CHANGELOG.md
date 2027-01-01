@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Crown and root of the tooth in hand can be chosen with the keyboard.
+
 ## 1.0.1
 
 - Save "needs replacing" as the text `"true"`, like every other attribute, for servers that only take text.
