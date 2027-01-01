@@ -6,6 +6,7 @@ import {
   Odontogram,
   type OdontogramProps,
 } from "./Odontogram";
+import { emptyChart } from "./chart";
 import type { OdontogramData } from "./data-model";
 import styles from "./odontogram.module.css";
 
@@ -161,7 +162,7 @@ export function StagedOdontogram({
       return;
     }
 
-    const blank = createEmptyOdontogramData();
+    const blank = emptyChart();
     const next = {
       ...stagesRef.current,
       [activeStage]: blank,
@@ -184,9 +185,9 @@ export function StagedOdontogram({
     }
 
     const next = {
-      INITIAL: createEmptyOdontogramData(),
-      CURRENT: createEmptyOdontogramData(),
-      EXPECTED: createEmptyOdontogramData(),
+      INITIAL: emptyChart(),
+      CURRENT: emptyChart(),
+      EXPECTED: emptyChart(),
     };
     publishStages(activeStage, next[activeStage], next);
     setChartVersions((current) => ({
@@ -212,7 +213,7 @@ export function StagedOdontogram({
             role="tab"
             type="button"
           >
-            <span>{index + 1}</span>
+            <span aria-hidden="true">{index + 1}</span>
             {stageLabels[stage]}
           </button>
         ))}
@@ -273,7 +274,7 @@ export function StagedOdontogram({
       hideResetAction
       key={`${activeStage}:${chartVersions[activeStage]}`}
       onChange={handleChange}
-      onSelectionChange={onSelectionChange}
+      {...(onSelectionChange ? { onSelectionChange } : {})}
     />
   );
 }
@@ -288,22 +289,5 @@ function createInitialStages(
     INITIAL: initial,
     CURRENT: defaultStages?.CURRENT ?? initial,
     EXPECTED: defaultStages?.EXPECTED ?? null,
-  };
-}
-
-function createEmptyOdontogramData(): OdontogramData {
-  return {
-    version: 2,
-    entries: [],
-    generalAssessment: {
-      both: {},
-      upper: {},
-      lower: {},
-      notes: {
-        both: "",
-        upper: "",
-        lower: "",
-      },
-    },
   };
 }

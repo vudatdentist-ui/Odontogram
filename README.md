@@ -5,72 +5,31 @@ Odontogram FDI 5 mặt mã nguồn mở, dùng được như một React compone
 
 ## Tính năng
 
-- Hiển thị 32 răng vĩnh viễn, 20 răng sữa hoặc cả hai trên cùng sơ đồ.
-  Chuyển giữa FDI, [Universal](https://www.ada.org/publications/cdt/glossary-of-dental-terms) và
-  [Palmer](https://www.imi.org.uk/wp-content/uploads/2022/03/NG_Dental_Photo_2_0_S.pdf#page=10).
-  Mã lưu trữ, lựa chọn và sự kiện luôn dùng FDI.
-- Bảng ký hiệu nằm dưới sơ đồ. Chọn **Răng** để thao tác trên thân và
-  chân răng, xem ảnh phóng to hoặc xóa từng ghi nhận.
-- Bấm trực tiếp một mặt M, D, B, L hoặc O/I để xem và sửa. Chọn **Ghi**
-  để lưu thay đổi cho mặt đó hoặc nhấn Esc để hủy.
-- Để đánh dấu liên tiếp, mở **Mặt răng**, chọn ký hiệu rồi bấm từng mặt
-  hoặc dùng Enter và Space. Lặp lại với cùng chi tiết hoặc dùng **Xóa mặt** để xóa.
-- Mỗi công cụ có hình riêng. Dấu kiểm là lành mạnh, chấm tròn là sâu răng,
-  hình vuông là mối hàn, hình thoi là inlay/onlay. Mòn răng, trám bít hố
-  rãnh và mặt dán có ký hiệu riêng. Mặt trống là chưa ghi nhận.
-- Người khám có thể nhập [ICDAS](https://www.iccms-web.com/content/icdas) 1–6
-  cho mặt sâu hoặc để trống. Sơ đồ không tự chấm điểm hay chẩn đoán.
-  Có thể chọn một trong bảy vật liệu cho mối hàn, inlay/onlay và mặt dán.
-  Vòng nét đứt đánh dấu mặt cần theo dõi.
-- Ký hiệu sâu răng lâm sàng dùng tổn thương màu đen bám sát đường viền giải
-  phẫu, tách biệt với mã màu dùng để đánh dấu mặt răng.
-- Ký hiệu lâm sàng: viêm tủy, viêm quanh răng, tiêu xương, tổn thương quanh
-  chóp, implant, điều trị tủy, mão, mất răng, chỉ định nhổ và nứt/gãy.
-- Luôn cho phép chọn nhiều răng; bấm lại để bỏ từng răng khỏi nhóm và tạo cầu
-  trên các răng liền nhau. Khối chọn nhiều có lệnh bỏ chọn hoặc xóa toàn bộ
-  trạng thái của đúng nhóm răng đang chọn.
-- Mất răng vẫn giữ khối xương/nướu; tiêu xương làm hạ mào xương.
-- Đánh giá tổng quát cho toàn miệng, hàm trên và hàm dưới, gồm tình trạng lợi,
-  cao răng, mảng bám, vệ sinh răng miệng, khớp cắn và nhận xét bổ sung.
-- Ba mốc điều trị độc lập theo luồng: hiện trạng ban đầu, tình trạng hiện tại
-  và kết quả kỳ vọng; có thể reset riêng một mốc hoặc cả ba mốc sau khi xác
-  nhận.
-- Hoàn tác, làm lại, xuất JSON và giao diện responsive.
-
-## Nha chu
-
-Chọn một răng tự nhiên rồi mở **Nha chu**. Dùng danh sách hoặc hai mũi tên
-để chuyển răng. Mỗi răng có sáu điểm ngoài và trong, theo thứ tự gần, giữa,
-xa (MB, B, DB, ML, L, DL). Chọn dấu chấm để bỏ số đo. Bấm ô chảy máu,
-mảng bám hoặc mủ để chuyển lần lượt giữa chưa ghi, có và không.
-Bộ đếm hiển thị số điểm có dấu hiệu trên số điểm đã ghi riêng cho từng chỉ số.
-
-Mở **Toàn hàm** để xem hai hàm. Mỗi răng có một cột với mặt ngoài và
-mặt trong ở hai phía của số răng. Trên màn hình nhỏ, cuộn ngang để xem
-các răng cùng vị trí ở hai hàm. Bấm ô răng để đến đúng bảng số đo.
-Số bên dưới mỗi ô là PD. Đường đứt đoạn là CEJ.
-Vòng tròn, hình vuông và tam giác lần lượt thể hiện chảy máu, mảng bám và
-mủ. Ký hiệu đặc là có, rỗng là không, chấm nhỏ là chưa đánh giá. Tỷ lệ
-phần trăm chỉ tính trên các vị trí đã ghi cho dấu hiệu đó trong bộ răng
-đang xem. Báo cáo hiển thị cả hai mặt với mã FDI. Đường GM và CAL dừng
-ở điểm thiếu dữ liệu.
-
-Bảng dùng [quy ước dấu của Đại học Bern](https://www.periodontalchart-online.com/manual/).
-PD là độ sâu thăm dò, GM là vị trí bờ nướu so với đường nối men xê măng,
-dương khi tụt nướu và âm khi ở phía thân răng. Chỉ hiển thị CAL = PD + GM
-khi đã nhập đủ hai giá trị. Biểu đồ cột thể hiện PD. Răng mất và implant
-được loại khỏi bảng này. Chuyển một răng đã đo sang hai trạng thái đó cần
-xác nhận và có thể hoàn tác.
-
-Mỗi răng đã đo có một entry `perio:<FDI>`, `conceptId` là `periodontal`,
-`kind` là `condition`, `status` là `observed` và `scope` là `tooth`.
-Các giá trị trong `attributes` là chuỗi. Giới hạn nhập liệu của phần mềm
-là 0–20 mm cho `MB.pd`, −15 đến 20 mm cho `MB.gm`, 0 hoặc 1 cho
-`MB.bop`, `MB.plaque`, `MB.pus` và 0–3 cho `mobility`, `furcation`.
-Thay MB bằng mã vị trí khác khi cần. Bỏ khóa khi chưa đo. CAL không lưu
-riêng. Ứng dụng tích hợp có thể so sánh hai lần ghi cùng bệnh nhân và cùng
-mốc bằng `<PeriodontalReport entries={current.entries} prior={previous.entries} en={false} />`.
-Bảng so sánh chỉ hiển thị mũi tên cho giá trị thay đổi.
+- 32 răng vĩnh viễn và 20 răng sữa, 26 dáng răng vẽ riêng theo kích thước trung
+  bình của từng răng (`src/tooth-shapes.ts`, tính bằng milimét): răng hàm trên ba
+  chân, răng 14/24 hai chân, răng sữa chân dạng, mặt nhai có múi, rãnh và gờ chéo.
+  Đây là hình giản lược để ghi chép, không phải hình giải phẫu chính xác.
+- Răng lành chỉ hiện mặt ngoài; buồng tủy và ống tủy hiện khi có bệnh tủy hoặc
+  điều trị tủy.
+- Không dùng ảnh. Toàn bộ là SVG vẽ bằng mã, đổi màu bằng biến CSS.
+- Năm mặt răng M, D, B, L, O/I trên hình mặt nhai thật; dấu hiện cả ở mặt nhai
+  lẫn mặt ngoài. Bấm lại cùng ký hiệu để bỏ.
+- 6 ký hiệu mặt răng: sâu răng (ICDAS 1–6, sâu tái phát), mối hàn, trám bít hố
+  rãnh, mặt dán, mòn răng, lành mạnh; kèm vật liệu.
+- 32 ký hiệu cho cả răng, chia năm nhóm: bệnh lý, lợi và xương, vị trí răng, điều
+  trị, phục hình. Mỗi ký hiệu có mức độ, hướng, vật liệu hoặc độ riêng.
+- Phục hình vẽ theo vật liệu thật (sứ, zirconia, sứ kim loại, vàng, kim loại, nhựa):
+  inlay O/MO/DO/MOD, onlay phủ múi ngoài hoặc múi trong, overlay, table-top, vonlay,
+  endocrown, mão trên cùi răng, cầu trụ mão và cầu cánh dán, implant, hàm tháo lắp
+  nhựa, khung kim loại và toàn hàm.
+- Điều trị có ba tình trạng: đã có (xanh), cần làm (vàng, nét đứt), cần thay
+  (viền đỏ). Mỗi ký hiệu một hình nên in đen trắng vẫn đọc được.
+- Chọn nhiều răng rồi đặt một ký hiệu, hoặc cầm một ký hiệu rồi bấm từng răng.
+- Biểu đồ nha chu sáu vị trí, so sánh phiên bản; độ lung lay và chẽ chân răng
+  hiện ngay trên răng.
+- Đánh giá tổng quát toàn miệng và từng hàm, ba mốc điều trị, bộ răng hỗn hợp,
+  số răng FDI, Universal, Palmer, tiếng Việt và tiếng Anh.
+- Hoàn tác, làm lại, bàn phím, màn hình từ 320 px, in ấn, xuất JSON.
 
 ## Chạy thử
 
@@ -93,15 +52,7 @@ Mở `http://localhost:5173`.
 npm install github:vudatdentist-ui/Odontogram
 ```
 
-### 2. Chép bộ ảnh răng vào thư mục public
-
-```bash
-npx codexdentist-odontogram-assets ./public/odontogram-assets
-```
-
-Chạy lại lệnh này sau khi nâng phiên bản package.
-
-### 3. Dùng component
+### 2. Dùng component
 
 ```tsx
 "use client";
@@ -132,7 +83,6 @@ export function PatientOdontogram({
       onChange={save}
       embedded
       allowExport={false}
-      assetBaseUrl="/odontogram-assets"
     />
   );
 }
@@ -162,15 +112,28 @@ Không gọi API trực tiếp ở mỗi lần click trong production. Nên debo
 | `onSelectionChange` | Trả về danh sách răng FDI đang chọn |
 | `readOnly` | Cho xem và chọn răng nhưng khóa thay đổi lâm sàng |
 | `english` | Hiển thị tiếng Anh, mặc định tiếng Việt |
-| `allowExport` | Cho phép sao chép và tải JSON, mặc định bật. Tắt riêng khi cần kể cả ở chế độ chỉ đọc |
+| `allowExport` | Cho phép sao chép và tải JSON, mặc định bật ở bản độc lập và tắt khi `embedded` |
 | `embedded` | Ẩn header/footer thương hiệu khi nhúng vào ứng dụng khác |
-| `assetBaseUrl` | URL chứa bộ SVG đã sinh |
+| `initialDentition` | `adult`, `primary` hoặc `mixed`. Bỏ trống thì mở răng vĩnh viễn, hoặc cả hai bộ khi răng sữa đã có ghi nhận |
 | `brandHref`, `logoUrl` | Tùy chỉnh liên kết và logo |
 | `chartFooter` | Nội dung của ứng dụng tích hợp đặt ngay dưới hai cung răng |
 
 `selectedTeeth` dùng mã FDI không có tiền tố `R`, ví dụ `["16", "21"]`.
 Mảng rỗng là trạng thái hợp lệ. Người dùng có thể bỏ chọn toàn bộ răng; các
 công cụ phụ thuộc vào răng sẽ bị khóa cho tới khi có lựa chọn mới.
+
+Mở một sơ đồ không bao giờ gọi `onChange`: dữ liệu cũ được đọc nguyên vẹn và chỉ
+thay đổi khi người dùng thao tác.
+
+### Đổi màu
+
+Đặt các biến `--odontogram-*` ở bất kỳ phần tử nào bao quanh sơ đồ, ví dụ
+`--odontogram-ink`, `--odontogram-gum`, `--odontogram-mouth`, `--odontogram-bad`,
+`--odontogram-done`, `--odontogram-plan`. Danh sách đầy đủ và giá trị mặc định nằm
+ở đầu `src/odontogram.module.css`.
+
+`ToothArt` và `FaceMap` vẽ riêng một răng, `describeTooth` đọc các ghi nhận của một
+răng thành chữ, dùng cho bản in hoặc dòng thời gian.
 
 ## Tích hợp bằng iframe
 
@@ -235,6 +198,8 @@ cả hai bộ răng. Các mảng phẳng cũ chỉ phản ánh bộ răng đang 
 `attributes.conditionId` xác định công cụ. Các trường tùy chọn gồm
 `icdas` (chuỗi từ "1" đến "6"), `followUp` ("monitor") và `material`
 ("composite", "gic", "amalgam", "ceramic", "gold", "metal", "temporary").
+Việc cần làm có `status: "planned"`; việc cần thay có `attributes.replace: "true"`.
+Danh mục ký hiệu và mọi giá trị hợp lệ nằm trong `src/catalog.ts`.
 
 
 ```ts
@@ -303,11 +268,10 @@ npm run dev         # chạy demo
 npm run typecheck   # kiểm tra TypeScript
 npm run build       # build package trong dist/
 npm run build:demo  # build ứng dụng iframe trong demo-dist/
+npm test            # kiểm tra dữ liệu và hình vẽ, sau khi build
 python tests/browser.py  # cần Playwright Python và Chromium
 ```
 
 ## Giấy phép
 
-Mã nguồn: AGPL-3.0-or-later. Bộ ảnh giải phẫu được sinh từ
-`@artidev/odontogram-core` 0.2.1 theo giấy phép MIT. Xem
-`THIRD_PARTY_NOTICES.md`.
+AGPL-3.0-or-later, gồm cả hình vẽ răng. Xem `THIRD_PARTY_NOTICES.md`.

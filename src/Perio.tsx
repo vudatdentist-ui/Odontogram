@@ -1,7 +1,9 @@
 import { PerioOverview, toothOrder } from "./PerioOverview";
 import { useRef, useState } from "react";
 import type { OdontogramEntry as Entry } from "./data-model";
-import { displayNumber, type Notation } from "./clinical";
+import { hasFork } from "./anatomy";
+import { add, markEntry, markId, remove } from "./chart";
+import { displayNumber, type Notation } from "./notation";
 import styles from "./odontogram.module.css";
 
 export const sites = ["MB","B","DB","ML","L","DL"] as const;
@@ -35,6 +37,14 @@ export function setMetric(entries:Entry[],tooth:string,key:string,value:string):
   });
   return next;
 }
+/** Mobility and furcation are marks on the tooth itself; only an explicit zero is kept with the measurements. */
+export function toothGrade(entries:Entry[],tooth:string,key:"mobility"|"furcation"):string {
+  return String(entries.find(e=>e.id===markId(tooth,key))?.attributes?.grade ?? values(entries.find(e=>e.id==="perio:"+tooth))[key] ?? "");
+}
+export function setToothGrade(entries:Entry[],tooth:string,key:"mobility"|"furcation",value:string):Entry[] {
+  const rest=setMetric(remove(entries,markId(tooth,key)),tooth,key,value==="0"?"0":"");
+  return value && value!=="0"?add(rest,markEntry(tooth,key,undefined,{grade:value})):rest;
+}
 function score(value:string) {return value==="1"?"+":value==="0"?"−":"·";}
 function Legend({en}:{en:boolean}) {
   return <div className={styles.perioLegend}>
@@ -63,7 +73,7 @@ export function PeriodontalReport({entries,en,prior=[]}:{entries:Entry[];en:bool
       }
       return <div key={tooth} className={styles.perioBlock}>
         <strong>FDI {tooth}</strong>
-        {(["mobility","furcation"] as const).map(k=><span key={k}> · {labels[k][+en]} {pair(prev[k]??"",data[k]??"")}</span>)}
+        {(["mobility","furcation"] as const).map(k=><span key={k}> · {labels[k][+en]} {pair(toothGrade(prior,tooth,k),toothGrade(entries,tooth,k))}</span>)}
         <table>
           <thead><tr><th>mm</th>{sites.map(site=><th key={site}>{site}</th>)}</tr></thead>
           <tbody>{measures.map(k=><tr key={k}>
@@ -107,7 +117,9 @@ export function Perio({entries,teeth,start,en,readOnly,notation,change}:Props) {
         {teeth.map(t=><option key={t} value={t}>{notation} {label(t)}{rows.some(r=>r.target.teeth[0]===t)?" ✓":""}</option>)}
       </select>
       <button type="button" aria-label={en?"Next tooth":"Răng sau"} disabled={at===teeth.length-1} onClick={()=>pick(teeth[at+1]!)}>›</button>
-      {(["mobility","furcation"] as const).map(k=><label key={k}>{labels[k][+en]} {input(k,labels[k][+en]!,grades)}</label>)}
+      {(["mobility","furcation"] as const).map(k=><label key={k}>{labels[k][+en]}
+        <select data-metric={k} aria-label={labels[k][+en]} value={toothGrade(entries,tooth,k)} disabled={readOnly || (k==="furcation" && !hasFork(tooth))}
+          onChange={e=>change(setToothGrade(entries,tooth,k,e.target.value))}><option value="">·</option>{grades.map(v=><option key={v} value={v}>{v}</option>)}</select></label>)}
     </div>
     {overview && <PerioOverview en={en} rows={rows} teeth={teeth} notation={notation} active={tooth}
       pick={t=>{pick(t);toggle(false);picker.current?.focus();}}/>}
@@ -138,15 +150,15 @@ export function Perio({entries,teeth,start,en,readOnly,notation,change}:Props) {
         return <div key={site}>
           <span>{pd!==""?pd+" mm":"·"}</span>
           <svg viewBox="0 0 42 62" height="62" width="42" aria-hidden="true">
-            {[0,15,30,45,60].map(y=><path key={y} d={"M0 "+(y+1)+"h42"} stroke="#ccdede"/>)}
-            {pd!=="" && <rect x="9" y={61-Number(pd)*3} width="24" height={Number(pd)*3} rx="2" fill="#087b76"/>}
+            {[0,15,30,45,60].map(y=><path key={y} d={"M0 "+(y+1)+"h42"} stroke="var(--od-line)"/>)}
+            {pd!=="" && <rect x="9" y={61-Number(pd)*3} width="24" height={Number(pd)*3} rx="2" fill="var(--od-done)"/>}
           </svg>
           <strong>{site}</strong>
         </div>;
       })}
     </div>
     {rows.length>0 && <details><summary>{en?"Recorded teeth":"Răng đã ghi"} ({rows.length})</summary>
-      <PeriodontalReport entries={rows} en={en}/>
+      <PeriodontalReport entries={entries} en={en}/>
     </details>}
   </section>;
 }

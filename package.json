@@ -1,6 +1,6 @@
 {
   "name": "codexdentist-odontogram",
-  "version": "0.12.0",
+  "version": "1.0.1",
   "description": "Reusable FDI odontogram for React applications",
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -15,21 +15,18 @@
     "./style.css": "./dist/style.css"
   },
   "files": [
-    "bin",
     "CHANGELOG.md",
     "dist",
     "LICENSE",
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
-  "bin": {
-    "codexdentist-odontogram-assets": "./bin/copy-assets.mjs"
-  },
   "scripts": {
-    "dev": "node scripts/generate-odontogram-assets.mjs && vite",
-    "build": "node scripts/generate-odontogram-assets.mjs && vite build && tsc -p tsconfig.build.json && node scripts/copy-generated-to-dist.mjs",
-    "build:demo": "node scripts/generate-odontogram-assets.mjs && vite build --config vite.demo.config.ts",
+    "dev": "vite --config vite.demo.config.ts",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "build:demo": "vite build --config vite.demo.config.ts",
     "typecheck": "tsc --noEmit",
+    "test": "node --test tests/chart.test.mjs",
     "prepare": "npm run build"
   },
   "peerDependencies": {
@@ -40,7 +37,6 @@
     "lucide-react": "^0.468.0"
   },
   "devDependencies": {
-    "@artidev/odontogram-core": "0.2.1",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

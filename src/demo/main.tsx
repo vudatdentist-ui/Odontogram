@@ -106,7 +106,6 @@ function Demo() {
     <StagedOdontogram
       embedded={embedded}
       allowExport={!embedded}
-      assetBaseUrl="/odontogram-assets"
       brandHref="https://codexdentist.com"
       defaultStages={defaultStages}
       key={instanceKey}

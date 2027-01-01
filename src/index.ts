@@ -1,4 +1,4 @@
-export { displayNumber, notations, type Notation } from "./clinical";
+export { displayNumber, notations, type Notation } from "./notation";
 export {
   Odontogram,
   type OdontogramProps,
@@ -27,3 +27,9 @@ export {
   type StagedOdontogramProps,
 } from "./StagedOdontogram";
 export { PeriodontalReport, measurement, sites } from "./Perio";
+export { describe, describeTooth, emptyChart, readChart } from "./chart";
+export { FaceMap } from "./FaceMap";
+export { ToothArt } from "./ToothArt";
+export { allTeeth } from "./anatomy";
+export { brushes, findings } from "./catalog";
+export { add, bridgeEntry, faceEntry, looks, markEntry, remove, span } from "./chart";

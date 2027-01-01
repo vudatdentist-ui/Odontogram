@@ -1,10 +1,10 @@
 # Third-party notices
 
-## @artidev/odontogram-core
+The tooth drawings are part of this project. Versions up to 0.12.0 generated theirs from
+`@artidev/odontogram-core` 0.2.1 (MIT); those files are no longer included.
 
-- Version: 0.2.1
-- License: MIT
-- Source: https://www.npmjs.com/package/@artidev/odontogram-core
+## lucide-react
 
-The generated tooth SVG files retain the upstream MIT license notice in the
-asset output directory as `ARTIDEV-LICENSE.txt`.
+- License: ISC
+- Source: https://www.npmjs.com/package/lucide-react
+- Used for interface icons; installed as a dependency, not copied.
